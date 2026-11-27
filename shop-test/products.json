@@ -14,9 +14,12 @@
       "compareAtCents": null,
       "stock": 6,
       "status": "in_stock",
-      "tags": ["neuheit"],
+      "tags": [
+        "neuheit"
+      ],
       "image": "img/pokemon-de.svg",
-      "description": "Beispielartikel für die Testseite, kein echtes Angebot und kein echter Lagerbestand. Dient nur zur Prüfung von Karten, Filter und Warenkorb."
+      "description": "Beispielartikel für die Testseite, kein echtes Angebot und kein echter Lagerbestand. Dient nur zur Prüfung von Karten, Filter und Warenkorb.",
+      "deliveryTime": "3–5 Werktage"
     },
     {
       "id": "ex-pk-jp-etb",
@@ -28,9 +31,12 @@
       "compareAtCents": null,
       "stock": 3,
       "status": "in_stock",
-      "tags": ["neuheit"],
+      "tags": [
+        "neuheit"
+      ],
       "image": "img/pokemon-jp.svg",
-      "description": "Beispielartikel mit knappem Bestand, damit das Abzeichen „Nur noch 3“ sichtbar wird. Kein echtes Produkt."
+      "description": "Beispielartikel mit knappem Bestand, damit das Abzeichen „Nur noch 3“ sichtbar wird. Kein echtes Produkt.",
+      "deliveryTime": "2–4 Werktage"
     },
     {
       "id": "ex-pk-en-bundle",
@@ -42,9 +48,12 @@
       "compareAtCents": 6999,
       "stock": 12,
       "status": "in_stock",
-      "tags": ["sale"],
+      "tags": [
+        "sale"
+      ],
       "image": "img/pokemon-en.svg",
-      "description": "Beispielartikel im Sale-Zustand (Streichpreis nur zur Demonstration). Kein echtes Angebot."
+      "description": "Beispielartikel im Sale-Zustand (Streichpreis nur zur Demonstration). Kein echtes Angebot.",
+      "deliveryTime": "3–5 Werktage"
     },
     {
       "id": "ex-pk-de-soldout",
@@ -58,7 +67,8 @@
       "status": "sold_out",
       "tags": [],
       "image": "img/soldout.svg",
-      "description": "Beispielartikel im Status Ausverkauft. Lässt sich nicht in den Warenkorb legen."
+      "description": "Beispielartikel im Status Ausverkauft. Lässt sich nicht in den Warenkorb legen.",
+      "deliveryTime": "Derzeit nicht lieferbar"
     },
     {
       "id": "ex-pk-jp-preorder",
@@ -70,9 +80,13 @@
       "compareAtCents": null,
       "stock": 0,
       "status": "preorder",
-      "tags": ["vorbestellung", "neuheit"],
+      "tags": [
+        "vorbestellung",
+        "neuheit"
+      ],
       "image": "img/preorder.svg",
-      "description": "Beispielartikel für den Vorbestell-Status. Kein echtes Release-Datum und keine echte Reservierung."
+      "description": "Beispielartikel für den Vorbestell-Status. Kein echtes Release-Datum und keine echte Reservierung.",
+      "deliveryTime": "Nach Erscheinen, Termin folgt"
     },
     {
       "id": "ex-op-jp-box",
@@ -84,9 +98,12 @@
       "compareAtCents": null,
       "stock": 8,
       "status": "in_stock",
-      "tags": ["neuheit"],
+      "tags": [
+        "neuheit"
+      ],
       "image": "img/onepiece-jp.svg",
-      "description": "Beispielartikel der Kategorie One Piece. Kein offizielles Produkt, nur Testdaten."
+      "description": "Beispielartikel der Kategorie One Piece. Kein offizielles Produkt, nur Testdaten.",
+      "deliveryTime": "4–6 Werktage"
     },
     {
       "id": "ex-op-de-starter",
@@ -98,9 +115,12 @@
       "compareAtCents": 2499,
       "stock": 15,
       "status": "in_stock",
-      "tags": ["sale"],
+      "tags": [
+        "sale"
+      ],
       "image": "img/onepiece-de.svg",
-      "description": "Beispielartikel mit Sale-Kennzeichnung. Kein echter Preis und kein echter Bestand."
+      "description": "Beispielartikel mit Sale-Kennzeichnung. Kein echter Preis und kein echter Bestand.",
+      "deliveryTime": "2–4 Werktage"
     },
     {
       "id": "ex-yg-de-tin",
@@ -114,7 +134,8 @@
       "status": "in_stock",
       "tags": [],
       "image": "img/yugioh-de.svg",
-      "description": "Beispielartikel der Kategorie Yu-Gi-Oh!. Kein offizielles Produkt."
+      "description": "Beispielartikel der Kategorie Yu-Gi-Oh!. Kein offizielles Produkt.",
+      "deliveryTime": "3–5 Werktage"
     },
     {
       "id": "ex-yg-en-box",
@@ -126,9 +147,12 @@
       "compareAtCents": null,
       "stock": 2,
       "status": "in_stock",
-      "tags": ["neuheit"],
+      "tags": [
+        "neuheit"
+      ],
       "image": "img/yugioh-en.svg",
-      "description": "Beispielartikel mit sehr knappem Bestand. Kein echtes Angebot."
+      "description": "Beispielartikel mit sehr knappem Bestand. Kein echtes Angebot.",
+      "deliveryTime": "4–6 Werktage"
     },
     {
       "id": "ex-db-jp-box",
@@ -140,9 +164,12 @@
       "compareAtCents": null,
       "stock": 5,
       "status": "in_stock",
-      "tags": ["neuheit"],
+      "tags": [
+        "neuheit"
+      ],
       "image": "img/dragonball-jp.svg",
-      "description": "Beispielartikel der Kategorie Dragon Ball. Kein offizielles Produkt."
+      "description": "Beispielartikel der Kategorie Dragon Ball. Kein offizielles Produkt.",
+      "deliveryTime": "3–5 Werktage"
     },
     {
       "id": "ex-db-de-preorder",
@@ -154,9 +181,12 @@
       "compareAtCents": null,
       "stock": 0,
       "status": "preorder",
-      "tags": ["vorbestellung"],
+      "tags": [
+        "vorbestellung"
+      ],
       "image": "img/dragonball-de.svg",
-      "description": "Weiteres Vorbestell-Beispiel. Es wird nichts wirklich reserviert."
+      "description": "Weiteres Vorbestell-Beispiel. Es wird nichts wirklich reserviert.",
+      "deliveryTime": "Nach Erscheinen, Termin folgt"
     },
     {
       "id": "ex-sale-mix",
@@ -168,9 +198,17 @@
       "compareAtCents": 5999,
       "stock": 9,
       "status": "in_stock",
-      "tags": ["sale"],
+      "tags": [
+        "sale"
+      ],
       "image": "img/sale.svg",
-      "description": "Beispiel-Sale-Paket über mehrere Motive hinweg, nur zu Testzwecken."
+      "description": "Beispiel-Sale-Paket über mehrere Motive hinweg, nur zu Testzwecken.",
+      "deliveryTime": "2–4 Werktage"
     }
-  ]
+  ],
+  "infoBox": {
+    "original": "Original & versiegelt",
+    "packaging": "Sicher verpackt",
+    "exampleLabel": "Beispieltext"
+  }
 }

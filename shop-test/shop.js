@@ -128,6 +128,74 @@
 
   const canAdd = (p) => p && p.status !== "sold_out";
 
+  const escapeHtml = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[c]));
+
+  const productMax = (p) => (p.status === "preorder" ? 10 : Math.max(0, Number(p.stock) || 0));
+
+  const checkIcon = `<svg class="chk" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 10.2 8.6 13l5.4-6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  const lupeIcon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20" stroke-linecap="round"/></svg>`;
+
+  function stockLine(p) {
+    if (p.status === "sold_out") {
+      return `<p class="stock-line"><span class="dot out" aria-hidden="true"></span><span>Ausverkauft <span class="ex-mark" style="display:inline">Beispielstatus</span></span></p>`;
+    }
+    if (p.status === "preorder") {
+      return `<p class="stock-line"><span class="dot pre" aria-hidden="true"></span><span>Vorbestellung <span class="ex-mark" style="display:inline">Beispielstatus</span></span></p>`;
+    }
+    const label = p.stock > 0 && p.stock < 10 ? `Nur noch ${p.stock} (Beispielbestand)` : "Auf Lager (Beispielbestand)";
+    return `<p class="stock-line"><span class="dot ok" aria-hidden="true"></span><span>${label}</span></p>`;
+  }
+
+  function closeLightbox() {
+    const box = $("product-lightbox");
+    if (!box) return;
+    box.hidden = true;
+    box.setAttribute("aria-hidden", "true");
+  }
+
+  function openLightbox(src, alt) {
+    const box = $("product-lightbox");
+    const img = $("lightbox-img");
+    if (!box || !img) return;
+    img.src = src;
+    img.alt = alt || "";
+    box.hidden = false;
+    box.setAttribute("aria-hidden", "false");
+    const closeBtn = box.querySelector("[data-close='lightbox']");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function syncDetailTotals(p) {
+    const view = $("detail-view");
+    if (!view || !p) return;
+    const max = Math.max(1, productMax(p) || 1);
+    let qty = Math.max(1, Number(view.dataset.qty || 1));
+    if (canAdd(p)) qty = Math.min(max, qty);
+    else qty = 1;
+    view.dataset.qty = String(qty);
+    const val = $("detail-qty-val");
+    if (val) val.textContent = String(qty);
+    const minus = view.querySelector("[data-detail-qty='-1']");
+    const plus = view.querySelector("[data-detail-qty='1']");
+    if (minus) minus.disabled = qty <= 1 || !canAdd(p);
+    if (plus) plus.disabled = qty >= max || !canAdd(p);
+    const label = canAdd(p)
+      ? `In den Warenkorb – ${euro(p.priceCents * qty)}`
+      : "Ausverkauft";
+    view.querySelectorAll("[data-add-detail]").forEach((btn) => {
+      btn.textContent = label;
+      btn.disabled = !canAdd(p);
+    });
+  }
+
   function addToCart(id, qty = 1) {
     const p = product(id);
     if (!canAdd(p)) return;
@@ -181,7 +249,7 @@
     const sale = (p.tags || []).includes("sale") || (p.compareAtCents > p.priceCents);
     const disabled = !canAdd(p);
     return `<article class="card" data-id="${p.id}">
-      <a class="pic" href="#shop/produkt/${encodeURIComponent(p.id)}" aria-label="${p.name}">
+      <a class="pic" href="#produkt/${encodeURIComponent(p.id)}" aria-label="${p.name}">
         <img src="${p.image}" alt="">
         ${badge(p)}
         ${sale ? `<span class="badge sale">Sale</span>` : ""}
@@ -189,7 +257,7 @@
       </a>
       <div class="body">
         <p class="meta">${CATS[p.category] || p.category} · ${LANGS[p.language] || p.language}</p>
-        <h2><a href="#shop/produkt/${encodeURIComponent(p.id)}">${p.name}</a></h2>
+        <h2><a href="#produkt/${encodeURIComponent(p.id)}">${p.name}</a></h2>
         ${priceBlock(p)}
         <div class="actions">
           <button class="btn" type="button" data-add="${p.id}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : "In den Warenkorb"}</button>
@@ -216,24 +284,69 @@
     }
     $("shop-view").hidden = true;
     $("discord-view").hidden = true;
-    $("detail-view").hidden = false;
+    const view = $("detail-view");
+    view.hidden = false;
+    document.body.classList.add("is-detail");
     const sale = (p.tags || []).includes("sale") || (p.compareAtCents > p.priceCents);
     const disabled = !canAdd(p);
+    const catLabel = CATS[p.category] || p.category;
+    const info = catalog.infoBox || {};
+    const exampleLabel = escapeHtml(info.exampleLabel || "Beispieltext");
+    const delivery = escapeHtml(p.deliveryTime || catalog.shippingNote || "Lieferzeit folgt");
+    const name = escapeHtml(p.name);
+    const alt = `${name} (Beispielprodukt)`;
+    const crumbs = $("crumbs");
+    if (crumbs) {
+      crumbs.innerHTML = `
+        <a href="#shop">Startseite</a>
+        <span aria-hidden="true">/</span>
+        <a href="#shop" data-crumb-cat="${escapeHtml(p.category)}">${escapeHtml(catLabel)}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">${name}</span>`;
+    }
+    view.dataset.productId = p.id;
+    view.dataset.qty = "1";
+    view.classList.remove("is-in");
     $("detail").innerHTML = `
-      <div class="pic">
-        <img src="${p.image}" alt="">
-        ${badge(p)}
-        ${sale ? `<span class="badge sale">Sale</span>` : ""}
-        <span class="ex">Beispielprodukt</span>
+      <div class="detail-media">
+        <div class="detail-pic">
+          <img src="${escapeHtml(p.image)}" alt="${alt}">
+          ${badge(p)}
+          ${sale ? `<span class="badge sale">Sale</span>` : ""}
+          <span class="ex">Beispielprodukt</span>
+          <button type="button" class="zoom-btn" data-zoom="${escapeHtml(p.image)}" data-zoom-alt="${alt}" aria-label="Bild vergrößern">${lupeIcon}</button>
+        </div>
       </div>
-      <div class="copy">
-        <p class="meta">${CATS[p.category] || ""} · ${LANGS[p.language] || ""}</p>
-        <h1>${p.name}</h1>
-        ${priceBlock(p)}
-        <p>${p.description}</p>
-        <p class="note">Dies ist ein Beispielprodukt. Es gibt keinen echten Lagerbestand und keinen Verkauf.</p>
-        <button class="btn" type="button" data-add="${p.id}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : "In den Warenkorb"}</button>
+      <div class="detail-copy">
+        <p class="meta">${escapeHtml(catLabel)} · ${escapeHtml(LANGS[p.language] || p.language)} · Beispielprodukt</p>
+        <h1>${name}</h1>
+        <p class="detail-price">${sale ? `<s>${euro(p.compareAtCents)}</s>` : ""}${euro(p.priceCents)}</p>
+        <p class="detail-tax">${escapeHtml(catalog.taxNote)} · zzgl. Versandkosten</p>
+        ${stockLine(p)}
+        <div class="detail-qty" role="group" aria-label="Menge">
+          <button type="button" data-detail-qty="-1" aria-label="Weniger" ${disabled ? "disabled" : ""}>−</button>
+          <span id="detail-qty-val">1</span>
+          <button type="button" data-detail-qty="1" aria-label="Mehr" ${disabled ? "disabled" : ""}>+</button>
+        </div>
+        <button class="btn-cart" type="button" data-add-detail="${escapeHtml(p.id)}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : `In den Warenkorb – ${euro(p.priceCents)}`}</button>
+        <div class="info-box">
+          <ul>
+            <li>${checkIcon}<span>${escapeHtml(info.original || "Original & versiegelt")}<span class="ex-mark">${exampleLabel}</span></span></li>
+            <li>${checkIcon}<span>${escapeHtml(info.packaging || "Sicher verpackt")}<span class="ex-mark">${exampleLabel}</span></span></li>
+            <li>${checkIcon}<span>Lieferzeit: ${delivery}<span class="ex-mark">Beispiel, kein echter Versand</span></span></li>
+          </ul>
+        </div>
+        <p class="detail-note">${escapeHtml(p.description || "Dies ist ein Beispielprodukt. Es gibt keinen echten Lagerbestand und keinen Verkauf.")}</p>
       </div>`;
+    const sticky = $("detail-sticky");
+    if (sticky) {
+      sticky.hidden = false;
+      sticky.innerHTML = `<button class="btn-cart" type="button" data-add-detail="${escapeHtml(p.id)}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : `In den Warenkorb – ${euro(p.priceCents)}`}</button>`;
+    }
+    syncDetailTotals(p);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => view.classList.add("is-in"));
+    });
   }
 
   function renderCart() {
@@ -373,7 +486,7 @@
   }
 
   function productIdFromHash(hash) {
-    const m = hash.match(/^shop\/produkt\/([^/]+)$/);
+    const m = hash.match(/^(?:shop\/)?produkt\/([^/?#]+)$/);
     return m ? decodeURIComponent(m[1]) : null;
   }
 
@@ -388,7 +501,7 @@
   }
 
   function setHash(mode, productId) {
-    const next = productId ? `#shop/produkt/${encodeURIComponent(productId)}` : mode === "discord" ? "#discord" : "#shop";
+    const next = productId ? `#produkt/${encodeURIComponent(productId)}` : mode === "discord" ? "#discord" : "#shop";
     if (location.hash !== next) history.replaceState(null, "", next);
   }
 
@@ -408,6 +521,10 @@
       if (mode === "discord") {
         $("shop-view").hidden = true;
         $("detail-view").hidden = true;
+        document.body.classList.remove("is-detail");
+        const sticky = $("detail-sticky");
+        if (sticky) sticky.hidden = true;
+        closeLightbox();
         $("discord-view").hidden = false;
         ensureIframe();
         document.body.classList.add("is-discord");
@@ -420,6 +537,10 @@
       } else {
         $("discord-view").hidden = true;
         $("detail-view").hidden = true;
+        document.body.classList.remove("is-detail");
+        const sticky = $("detail-sticky");
+        if (sticky) sticky.hidden = true;
+        closeLightbox();
         $("shop-view").hidden = false;
         document.body.classList.add("is-shop");
         document.body.classList.remove("is-discord");
@@ -456,6 +577,42 @@
     });
     $("cart-open").addEventListener("click", openCart);
     document.addEventListener("click", (e) => {
+      const crumb = e.target.closest("[data-crumb-cat]");
+      if (crumb) {
+        e.preventDefault();
+        filter.cat = crumb.getAttribute("data-crumb-cat") || "all";
+        setMode("shop", { animate: false });
+        renderGrid();
+        return;
+      }
+      const zoom = e.target.closest("[data-zoom]");
+      if (zoom) {
+        e.preventDefault();
+        openLightbox(zoom.getAttribute("data-zoom"), zoom.getAttribute("data-zoom-alt") || "");
+        return;
+      }
+      if (e.target.closest("[data-close='lightbox']")) {
+        closeLightbox();
+        return;
+      }
+      const addDetail = e.target.closest("[data-add-detail]");
+      if (addDetail) {
+        const id = addDetail.getAttribute("data-add-detail");
+        const qty = Math.max(1, Number($("detail-view")?.dataset.qty || 1));
+        addToCart(id, qty);
+        openCart();
+        return;
+      }
+      const dqty = e.target.closest("[data-detail-qty]");
+      if (dqty) {
+        const view = $("detail-view");
+        const p = product(view.dataset.productId);
+        if (!p || !canAdd(p)) return;
+        const delta = Number(dqty.getAttribute("data-detail-qty"));
+        view.dataset.qty = String(Math.max(1, Number(view.dataset.qty || 1) + delta));
+        syncDetailTotals(p);
+        return;
+      }
       const add = e.target.closest("[data-add]");
       if (add) {
         addToCart(add.getAttribute("data-add"));
@@ -524,6 +681,10 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if ($("product-lightbox") && !$("product-lightbox").hidden) {
+          closeLightbox();
+          return;
+        }
         closeCart();
         $("checkout-modal").hidden = true;
       }

@@ -6,6 +6,7 @@
 - Umschalter **Shop | Discord**: Auswahl liegt in `localStorage`, Links mit `#shop` bzw. `#discord`.
 - Produkte und Preise stehen in `products.json` (alle Einträge sind Beispielprodukte).
 - Warenkorb liegt lokal im Browser. „Zur Kasse“ ruft den Worker auf, der Preise nur aus dem Katalog übernimmt.
+- Produktseite unter `#produkt/<id>` (Klick auf eine Karte, Zurück-Button und Browser-Zurück, Deep-Link). Preise bleiben serverseitig im Worker gültig.
 
 - Beim ersten Besuch erscheint ein flacher Ladebildschirm: das runde gekrönte PullTopia-P dreht sich in 2D, darunter die Wortmarke PULLTOPIA, der Untertitel TRADING CARDS und ein Verlaufsbalken (ca. 1,7 s), danach weicher Übergang in den Shop. Klick, Tippen oder eine Taste überspringt. Unter `prefers-reduced-motion` entfällt die Drehung. Die Markierung liegt in `localStorage` (`pulltopia-shop-test-intro-v2`); nach Stripe-Rückkehr und beim nächsten Besuch erscheint der Loader nicht. Er blockiert Warenkorb, Kasse und Seiteninhalt nicht.
 

@@ -131,8 +131,10 @@ try{
   </section>
 
   <section id="detail-view" class="view detail-view" hidden>
+    <nav class="crumbs" id="crumbs" aria-label="Brotkrumen"></nav>
     <button type="button" class="back" id="detail-back">← Alle Beispielprodukte</button>
     <article class="detail" id="detail"></article>
+    <div class="detail-sticky" id="detail-sticky" hidden></div>
   </section>
 
   <section id="discord-view" class="view discord-view" role="tabpanel" aria-labelledby="tab-discord" hidden>
@@ -164,6 +166,14 @@ try{
   </div>
 </div>
 
+
+<div id="product-lightbox" class="lightbox" hidden>
+  <div class="lightbox-bg" data-close="lightbox"></div>
+  <figure class="lightbox-panel" role="dialog" aria-modal="true" aria-label="Produktbild">
+    <button type="button" class="icon-x" data-close="lightbox" aria-label="Schließen">×</button>
+    <img id="lightbox-img" alt="">
+  </figure>
+</div>
 <footer class="foot">
   <p>© 2026 PullTopia · Testseite, kein Verkauf</p>
   <nav>
