@@ -1,0 +1,446 @@
+(() => {
+  const MODE_KEY = "pulltopia-shop-test-mode";
+  const CART_KEY = "pulltopia-shop-test-cart";
+  const LANGS = { de: "Deutsch", en: "Englisch", jp: "Japanisch", kr: "Koreanisch", cn: "Chinesisch" };
+  const CATS = { pokemon: "Pokémon", onepiece: "One Piece", yugioh: "Yu-Gi-Oh!", dragonball: "Dragon Ball" };
+
+  const $ = (id) => document.getElementById(id);
+  const config = window.PULLTOPIA_SHOP_CONFIG || {};
+  let catalog = { products: [], taxNote: "§ 19 UStG: Kein Ausweis der Umsatzsteuer", shippingNote: "" };
+  let filter = { cat: "all", lang: "all", avail: "all", q: "", sort: "neu" };
+  let iframeLoaded = false;
+
+  const euro = (cents) =>
+    (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
+  const loadCart = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
+      return {};
+    }
+  };
+  const saveCart = (cart) => localStorage.setItem(CART_KEY, JSON.stringify(cart));
+
+  const product = (id) => catalog.products.find((p) => p.id === id);
+
+  const cartCount = () => Object.values(loadCart()).reduce((s, n) => s + Number(n || 0), 0);
+
+  const syncCount = () => {
+    const n = cartCount();
+    const el = $("cart-count");
+    el.hidden = n < 1;
+    el.textContent = String(n);
+  };
+
+  const badge = (p) => {
+    if (p.status === "sold_out") return `<span class="badge out">Ausverkauft</span>`;
+    if (p.status === "preorder") return `<span class="badge pre">Vorbestellung</span>`;
+    if (p.stock > 0 && p.stock < 10) return `<span class="badge stock">Nur noch ${p.stock}</span>`;
+    return p.stock > 0 ? `<span class="badge stock">Auf Lager</span>` : "";
+  };
+
+  const priceBlock = (p) => {
+    const sale = p.compareAtCents && p.compareAtCents > p.priceCents;
+    return `<div class="price">${sale ? `<s>${euro(p.compareAtCents)}</s>` : ""}${euro(p.priceCents)}</div>
+      <div class="tax">${catalog.taxNote}</div>`;
+  };
+
+  const canAdd = (p) => p && p.status !== "sold_out";
+
+  function addToCart(id, qty = 1) {
+    const p = product(id);
+    if (!canAdd(p)) return;
+    const cart = loadCart();
+    const next = (cart[id] || 0) + qty;
+    const max = p.status === "preorder" ? 10 : Math.max(1, p.stock);
+    cart[id] = Math.min(max, next);
+    saveCart(cart);
+    syncCount();
+  }
+
+  function setQty(id, qty) {
+    const cart = loadCart();
+    const p = product(id);
+    if (!p || qty <= 0) {
+      delete cart[id];
+    } else {
+      const max = p.status === "preorder" ? 10 : Math.max(1, p.stock);
+      cart[id] = Math.min(max, qty);
+    }
+    saveCart(cart);
+    syncCount();
+    renderCart();
+  }
+
+  function matches(p) {
+    const { cat, lang, avail, q } = filter;
+    if (cat === "neuheit" && !(p.tags || []).includes("neuheit")) return false;
+    else if (cat === "vorbestellung" && p.status !== "preorder" && !(p.tags || []).includes("vorbestellung")) return false;
+    else if (cat === "sale" && !(p.tags || []).includes("sale") && !(p.compareAtCents > p.priceCents)) return false;
+    else if (["pokemon", "onepiece", "yugioh", "dragonball"].includes(cat) && p.category !== cat) return false;
+    if (lang !== "all" && p.language !== lang) return false;
+    if (avail !== "all" && p.status !== avail) return false;
+    if (q) {
+      const hay = `${p.name} ${p.description} ${CATS[p.category] || ""} ${LANGS[p.language] || ""}`.toLowerCase();
+      if (!hay.includes(q.toLowerCase())) return false;
+    }
+    return true;
+  }
+
+  function sorted(list) {
+    const arr = list.slice();
+    if (filter.sort === "price-asc") arr.sort((a, b) => a.priceCents - b.priceCents);
+    else if (filter.sort === "price-desc") arr.sort((a, b) => b.priceCents - a.priceCents);
+    else if (filter.sort === "name") arr.sort((a, b) => a.name.localeCompare(b.name, "de"));
+    else arr.sort((a, b) => Number((b.tags || []).includes("neuheit")) - Number((a.tags || []).includes("neuheit")));
+    return arr;
+  }
+
+  function cardHtml(p) {
+    const sale = (p.tags || []).includes("sale") || (p.compareAtCents > p.priceCents);
+    const disabled = !canAdd(p);
+    return `<article class="card" data-id="${p.id}">
+      <a class="pic" href="#shop/produkt/${encodeURIComponent(p.id)}" aria-label="${p.name}">
+        <img src="${p.image}" alt="">
+        ${badge(p)}
+        ${sale ? `<span class="badge sale">Sale</span>` : ""}
+        <span class="ex">Beispielprodukt</span>
+      </a>
+      <div class="body">
+        <p class="meta">${CATS[p.category] || p.category} · ${LANGS[p.language] || p.language}</p>
+        <h2><a href="#shop/produkt/${encodeURIComponent(p.id)}">${p.name}</a></h2>
+        ${priceBlock(p)}
+        <div class="actions">
+          <button class="btn" type="button" data-add="${p.id}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : "In den Warenkorb"}</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderGrid() {
+    const list = sorted(catalog.products.filter(matches));
+    $("grid").innerHTML = list.map(cardHtml).join("");
+    $("result-meta").textContent = `${list.length} Beispielprodukt${list.length === 1 ? "" : "e"}`;
+    $("empty").hidden = list.length > 0;
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.setAttribute("aria-pressed", String(c.dataset.cat === filter.cat));
+    });
+  }
+
+  function renderDetail(id) {
+    const p = product(id);
+    if (!p) {
+      setMode("shop");
+      return;
+    }
+    $("shop-view").hidden = true;
+    $("discord-view").hidden = true;
+    $("detail-view").hidden = false;
+    const sale = (p.tags || []).includes("sale") || (p.compareAtCents > p.priceCents);
+    const disabled = !canAdd(p);
+    $("detail").innerHTML = `
+      <div class="pic">
+        <img src="${p.image}" alt="">
+        ${badge(p)}
+        ${sale ? `<span class="badge sale">Sale</span>` : ""}
+        <span class="ex">Beispielprodukt</span>
+      </div>
+      <div class="copy">
+        <p class="meta">${CATS[p.category] || ""} · ${LANGS[p.language] || ""}</p>
+        <h1>${p.name}</h1>
+        ${priceBlock(p)}
+        <p>${p.description}</p>
+        <p class="note">Dies ist ein Beispielprodukt. Es gibt keinen echten Lagerbestand und keinen Verkauf.</p>
+        <button class="btn" type="button" data-add="${p.id}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : "In den Warenkorb"}</button>
+      </div>`;
+  }
+
+  function renderCart() {
+    const cart = loadCart();
+    const ids = Object.keys(cart);
+    const body = $("cart-body");
+    const foot = $("cart-foot");
+    if (!ids.length) {
+      body.innerHTML = `<p class="cart-empty">Dein Warenkorb ist noch leer.</p>`;
+      foot.innerHTML = "";
+      return;
+    }
+    let subtotal = 0;
+    body.innerHTML = ids
+      .map((id) => {
+        const p = product(id);
+        if (!p) return "";
+        const qty = cart[id];
+        subtotal += p.priceCents * qty;
+        return `<div class="cart-row">
+          <img src="${p.image}" alt="">
+          <div>
+            <strong>${p.name}</strong>
+            <div class="meta">Beispielprodukt · ${euro(p.priceCents)}</div>
+            <div class="qty">
+              <button type="button" data-qty="${id}" data-d="-1" aria-label="Weniger">−</button>
+              <span>${qty}</span>
+              <button type="button" data-qty="${id}" data-d="1" aria-label="Mehr">+</button>
+              <button type="button" class="ghost" data-remove="${id}">Entfernen</button>
+            </div>
+          </div>
+          <div>${euro(p.priceCents * qty)}</div>
+        </div>`;
+      })
+      .join("");
+    foot.innerHTML = `
+      <div class="sub"><span>Zwischensumme</span><span>${euro(subtotal)}</span></div>
+      <p class="note">${catalog.taxNote}</p>
+      <p class="note">${catalog.shippingNote}</p>
+      <button type="button" class="btn" id="to-checkout">Zur Kasse</button>`;
+  }
+
+  function openCart() {
+    $("cart-drawer").hidden = false;
+    $("cart-open").setAttribute("aria-expanded", "true");
+    renderCart();
+  }
+  function closeCart() {
+    $("cart-drawer").hidden = true;
+    $("cart-open").setAttribute("aria-expanded", "false");
+  }
+
+  function checkoutUrl() {
+    const configured = (config.checkoutUrl || "").trim();
+    if (configured) return configured.replace(/\/$/, "");
+    const host = location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") return "http://127.0.0.1:8787";
+    return "";
+  }
+
+  async function goCheckout() {
+    const cart = loadCart();
+    const items = Object.entries(cart)
+      .filter(([, qty]) => qty > 0)
+      .map(([id, qty]) => ({ id, qty }));
+    if (!items.length) return;
+    const url = checkoutUrl();
+    const bodyEl = $("co-body");
+    $("checkout-modal").hidden = false;
+    $("co-title").textContent = "Kasse im Testmodus";
+    if (!url) {
+      bodyEl.innerHTML = renderLocalCheckout(items);
+      return;
+    }
+    bodyEl.innerHTML = `<p class="note">Verbinde die Test-Kasse …</p>`;
+    try {
+      const res = await fetch(`${url}/create-checkout`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ items, successPath: location.origin + location.pathname + "#shop", cancelPath: location.origin + location.pathname + "#shop" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) throw new Error(data.error || "Kasse nicht erreichbar");
+      location.href = data.url;
+    } catch (err) {
+      bodyEl.innerHTML = `<span class="mode-tag">Kasse im Testmodus</span>
+        <p>Die Zahlungsfunktion ist noch nicht mit einem Worker verbunden oder der lokale Testserver läuft nicht.</p>
+        <p class="note">${err && err.message ? err.message : ""}</p>
+        ${renderLocalCheckout(items)}`;
+    }
+  }
+
+  function renderLocalCheckout(items) {
+    let sum = 0;
+    const rows = items
+      .map(({ id, qty }) => {
+        const p = product(id);
+        if (!p) return "";
+        sum += p.priceCents * qty;
+        return `<li>${qty} × ${p.name} — ${euro(p.priceCents * qty)}</li>`;
+      })
+      .join("");
+    return `<span class="mode-tag">Kasse im Testmodus</span>
+      <p>Es wird <strong>keine Zahlung</strong> ausgeführt. Die Stripe-Kasse wird angebunden, sobald ein kostenloses Worker-Konto und ein Stripe-Testschlüssel vorliegen.</p>
+      <ul>${rows}</ul>
+      <div class="sub"><span>Summe</span><span>${euro(sum)}</span></div>
+      <p class="note">${catalog.taxNote}</p>
+      <p class="note">${catalog.shippingNote}</p>
+      <button type="button" class="btn ghost" data-close="checkout">Schließen</button>`;
+  }
+
+  function productIdFromHash(hash) {
+    const m = hash.match(/^shop\/produkt\/([^/]+)$/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function modeFromHash() {
+    const hash = (location.hash || "").replace(/^#/, "");
+    if (hash === "discord" || hash.startsWith("discord")) return { mode: "discord", productId: null };
+    const pid = productIdFromHash(hash);
+    if (pid) return { mode: "shop", productId: pid };
+    if (hash === "shop" || hash.startsWith("shop")) return { mode: "shop", productId: null };
+    const stored = localStorage.getItem(MODE_KEY);
+    return { mode: stored === "discord" ? "discord" : "shop", productId: null };
+  }
+
+  function setHash(mode, productId) {
+    const next = productId ? `#shop/produkt/${encodeURIComponent(productId)}` : mode === "discord" ? "#discord" : "#shop";
+    if (location.hash !== next) history.replaceState(null, "", next);
+  }
+
+  function ensureIframe() {
+    if (iframeLoaded) return;
+    const frame = $("discord-frame");
+    frame.src = "../index.html";
+    iframeLoaded = true;
+  }
+
+  function applyMode(mode, productId, animate) {
+    localStorage.setItem(MODE_KEY, mode);
+    setHash(mode, productId);
+    $("tab-shop").setAttribute("aria-selected", String(mode === "shop"));
+    $("tab-discord").setAttribute("aria-selected", String(mode === "discord"));
+    const swap = () => {
+      if (mode === "discord") {
+        $("shop-view").hidden = true;
+        $("detail-view").hidden = true;
+        $("discord-view").hidden = false;
+        ensureIframe();
+        document.body.classList.add("is-discord");
+        document.body.classList.remove("is-shop");
+      } else if (productId) {
+        $("discord-view").hidden = true;
+        document.body.classList.add("is-shop");
+        document.body.classList.remove("is-discord");
+        renderDetail(productId);
+      } else {
+        $("discord-view").hidden = true;
+        $("detail-view").hidden = true;
+        $("shop-view").hidden = false;
+        document.body.classList.add("is-shop");
+        document.body.classList.remove("is-discord");
+      }
+    };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!animate || reduce) {
+      swap();
+      return;
+    }
+    const wipe = $("wipe");
+    wipe.hidden = false;
+    wipe.className = "wipe on";
+    setTimeout(() => {
+      swap();
+      wipe.className = "wipe on out";
+      setTimeout(() => {
+        wipe.className = "wipe";
+        wipe.hidden = true;
+      }, 360);
+    }, 280);
+  }
+
+  function setMode(mode, opts = {}) {
+    applyMode(mode, opts.productId || null, opts.animate !== false);
+  }
+
+  function bind() {
+    document.querySelectorAll("[data-mode]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        setMode(el.dataset.mode, { animate: true });
+      });
+    });
+    $("cart-open").addEventListener("click", openCart);
+    document.addEventListener("click", (e) => {
+      const add = e.target.closest("[data-add]");
+      if (add) {
+        addToCart(add.getAttribute("data-add"));
+        openCart();
+        return;
+      }
+      if (e.target.closest("[data-close='cart']")) {
+        closeCart();
+        return;
+      }
+      if (e.target.closest("[data-close='checkout']")) {
+        $("checkout-modal").hidden = true;
+        return;
+      }
+      const rm = e.target.closest("[data-remove]");
+      if (rm) {
+        setQty(rm.getAttribute("data-remove"), 0);
+        return;
+      }
+      const q = e.target.closest("[data-qty]");
+      if (q) {
+        const id = q.getAttribute("data-qty");
+        const d = Number(q.getAttribute("data-d"));
+        setQty(id, (loadCart()[id] || 0) + d);
+        return;
+      }
+      if (e.target.id === "to-checkout") {
+        goCheckout();
+      }
+    });
+    const ft = $("filter-toggle");
+    if (ft) {
+      ft.addEventListener("click", () => {
+        const open = !$("filters").classList.contains("open");
+        $("filters").classList.toggle("open", open);
+        ft.setAttribute("aria-expanded", String(open));
+      });
+    }
+    $("detail-back").addEventListener("click", () => setMode("shop", { animate: false }));
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        filter.cat = c.dataset.cat;
+        if ($("detail-view") && !$("detail-view").hidden) setMode("shop", { animate: false });
+        renderGrid();
+      });
+    });
+    $("q").addEventListener("input", () => {
+      filter.q = $("q").value.trim();
+      renderGrid();
+    });
+    $("lang").addEventListener("change", () => {
+      filter.lang = $("lang").value;
+      renderGrid();
+    });
+    $("avail").addEventListener("change", () => {
+      filter.avail = $("avail").value;
+      renderGrid();
+    });
+    $("sort").addEventListener("change", () => {
+      filter.sort = $("sort").value;
+      renderGrid();
+    });
+    window.addEventListener("hashchange", () => {
+      const { mode, productId } = modeFromHash();
+      applyMode(mode, productId, false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCart();
+        $("checkout-modal").hidden = true;
+      }
+    });
+  }
+
+  async function init() {
+    bind();
+    syncCount();
+    try {
+      const res = await fetch("products.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error("Katalog nicht geladen");
+      catalog = await res.json();
+    } catch (err) {
+      $("grid").innerHTML = "";
+      $("empty").hidden = false;
+      $("empty").textContent = "Der Beispielkatalog konnte nicht geladen werden.";
+      console.warn(err);
+    }
+    renderGrid();
+    const { mode, productId } = modeFromHash();
+    applyMode(mode, productId, false);
+  }
+
+  init();
+})();

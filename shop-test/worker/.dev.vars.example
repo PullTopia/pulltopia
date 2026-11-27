@@ -1,0 +1,7 @@
+# Nur Stripe-TEST-Schlüssel, niemals sk_live.
+# Diese Datei nach .dev.vars kopieren und den Platzhalter ersetzen.
+# .dev.vars nicht ins Repository legen.
+CHECKOUT_MODE=mock
+STRIPE_SECRET_KEY=
+CATALOG_URL=http://127.0.0.1:4173/shop-test/products.json
+ALLOWED_ORIGINS=http://127.0.0.1:4173,http://localhost:4173,https://pulltopia.github.io
