@@ -238,12 +238,14 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Kasse nicht erreichbar");
-      if (data.mode === "test" || data.message === "Kasse im Testmodus") {
-        bodyEl.innerHTML = renderTestCheckout(data);
+      if (data.url) {
+        bodyEl.innerHTML = `<span class="mode-tag">Testkasse – es wird kein Geld abgebucht</span>
+          <p class="note">Weiter zur Stripe-Testkasse …</p>`;
+        location.href = data.url;
         return;
       }
-      if (data.url) {
-        location.href = data.url;
+      if (data.mode === "test" || data.message === "Kasse im Testmodus") {
+        bodyEl.innerHTML = renderTestCheckout(data);
         return;
       }
       throw new Error(data.error || "Kasse nicht erreichbar");
@@ -461,6 +463,17 @@
       $("empty").hidden = false;
       $("empty").textContent = "Der Beispielkatalog konnte nicht geladen werden.";
       console.warn(err);
+    }
+    const params = new URLSearchParams(location.search);
+    const checkoutState = params.get("checkout");
+    if (checkoutState === "success") {
+      document.querySelector(".test-banner").textContent =
+        "Testzahlung abgeschlossen – es wurde kein Geld abgebucht. Alle Artikel bleiben Beispielprodukte.";
+      saveCart({});
+      syncCount();
+    } else if (checkoutState === "cancel") {
+      document.querySelector(".test-banner").textContent =
+        "Testkasse abgebrochen – es wurde nichts abgebucht.";
     }
     renderGrid();
     const { mode, productId } = modeFromHash();

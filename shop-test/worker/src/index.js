@@ -138,7 +138,28 @@ function formBody(obj, prefix = "") {
   return parts.join("&");
 }
 
-async function createStripeSession(env, lines, successUrl, cancelUrl) {
+const TEST_NOTICE = "Testkasse – es wird kein Geld abgebucht";
+const TAX_NOTE = "§ 19 UStG: Kein Ausweis der Umsatzsteuer";
+const SHIP_NOTE = "Versand und Lieferzeiten: Platzhalter, Rechtstext folgt.";
+
+function withCheckoutReturn(raw, fallback, status) {
+  const base = safeReturnUrl(raw, fallback);
+  try {
+    const u = new URL(base);
+    const hash = u.hash || "#shop";
+    u.hash = "";
+    u.searchParams.set("checkout", status);
+    if (status === "success") {
+      const q = u.search ? u.search + "&" : "?";
+      return `${u.origin}${u.pathname}${q}session_id={CHECKOUT_SESSION_ID}${hash}`;
+    }
+    return `${u.origin}${u.pathname}${u.search}${hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
+async function createStripeSession(env, lines, successUrl, cancelUrl, taxNote, shippingNote) {
   const key = String(env.STRIPE_SECRET_KEY || "");
   if (!key) throw new Error("Kein Stripe-Testschlüssel gesetzt.");
   if (key.startsWith("sk_live")) throw new Error("Live-Schlüssel sind hier nicht erlaubt.");
@@ -151,7 +172,12 @@ async function createStripeSession(env, lines, successUrl, cancelUrl) {
       unit_amount: l.unit_amount,
       product_data: {
         name: l.name,
-        description: "Beispielprodukt – kein echter Verkauf (PullTopia Shop-Test)",
+        description: [
+          l.example ? "Beispielprodukt." : null,
+          TEST_NOTICE + ".",
+          taxNote || TAX_NOTE,
+          shippingNote || SHIP_NOTE,
+        ].filter(Boolean).join(" "),
       },
     },
   }));
@@ -160,8 +186,15 @@ async function createStripeSession(env, lines, successUrl, cancelUrl) {
     mode: "payment",
     success_url: successUrl,
     cancel_url: cancelUrl,
+    locale: "de",
     line_items,
-    payment_method_types: { 0: "card" },
+    custom_text: {
+      submit: { message: `${TEST_NOTICE}. ${taxNote || TAX_NOTE}. ${shippingNote || SHIP_NOTE}` },
+    },
+    metadata: {
+      shop: "pulltopia-shop-test",
+      test: "true",
+    },
   });
 
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -176,7 +209,10 @@ async function createStripeSession(env, lines, successUrl, cancelUrl) {
   if (!res.ok || !data.url) {
     throw new Error("Stripe-Testkasse konnte nicht erzeugt werden.");
   }
-  return data.url;
+  if (data.livemode === true) {
+    throw new Error("Unerwarteter Live-Modus, Abbruch.");
+  }
+  return data;
 }
 
 function safeReturnUrl(raw, fallback) {
@@ -205,8 +241,9 @@ export default {
     const url = new URL(req.url);
 
     if (req.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
-      const hasKey = Boolean(String(env.STRIPE_SECRET_KEY || ""));
-      return json(200, { ok: true, mode: hasKey ? "stripe_test" : "test", stripe: hasKey }, origin);
+      const key = String(env.STRIPE_SECRET_KEY || "");
+      const stripeTest = key.startsWith("sk_test_");
+      return json(200, { ok: true, mode: "test", stripe: stripeTest }, origin);
     }
 
     if (req.method === "POST" && (url.pathname === "/checkout" || url.pathname === "/create-checkout")) {
@@ -216,29 +253,40 @@ export default {
         const lines = validateItems(catalog, input.items);
         const totalCents = lines.reduce((s, l) => s + l.unit_amount * l.quantity, 0);
         const key = String(env.STRIPE_SECRET_KEY || "");
-        const fallbackSuccess = "https://pulltopia.github.io/pulltopia/shop-test/#shop";
-        const successUrl = safeReturnUrl(input.successPath, fallbackSuccess);
-        const cancelUrl = safeReturnUrl(input.cancelPath, fallbackSuccess);
+        const fallback = "https://pulltopia.github.io/pulltopia/shop-test/#shop";
+        const taxNote = catalog.taxNote || TAX_NOTE;
+        const shippingNote = catalog.shippingNote || SHIP_NOTE;
+        const successUrl = withCheckoutReturn(input.successPath, fallback, "success");
+        const cancelUrl = withCheckoutReturn(input.cancelPath, fallback, "cancel");
 
-        // Ohne Schlüssel niemals eine Zahlung oder eine Schein-Zahlung auslösen.
         if (!key) {
           return json(200, {
             mode: "test",
             message: "Kasse im Testmodus",
             detail: "Es wird keine Zahlung ausgeführt. Stripe ist noch nicht verbunden.",
-            taxNote: catalog.taxNote || "§ 19 UStG: Kein Ausweis der Umsatzsteuer",
-            shippingNote: catalog.shippingNote || "",
+            taxNote,
+            shippingNote,
             lines,
             totalCents,
           }, origin);
         }
 
-        if (key.startsWith("sk_live")) {
-          return json(400, { error: "Live-Schlüssel sind hier nicht erlaubt." }, origin);
+        if (key.startsWith("sk_live") || !key.startsWith("sk_test_")) {
+          return json(400, { error: "Nur Stripe-Testschlüssel sind hier erlaubt." }, origin);
         }
 
-        const checkoutUrl = await createStripeSession(env, lines, successUrl, cancelUrl);
-        return json(200, { url: checkoutUrl, mode: "stripe_test" }, origin);
+        const session = await createStripeSession(env, lines, successUrl, cancelUrl, taxNote, shippingNote);
+        return json(200, {
+          url: session.url,
+          mode: "test",
+          livemode: false,
+          message: "Kasse im Testmodus",
+          detail: TEST_NOTICE,
+          taxNote,
+          shippingNote,
+          lines,
+          totalCents,
+        }, origin);
       } catch (err) {
         return json(400, { error: err && err.message ? err.message : "Fehler" }, origin);
       }

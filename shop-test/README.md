@@ -10,7 +10,7 @@
 ## Checkout-Worker
 
 - URL: https://pulltopia-shop-checkout.pulltopia.workers.dev
-- Ohne Stripe-Schlüssel antwortet `POST /checkout` mit `Kasse im Testmodus` und löst keine Zahlung aus.
+- `POST /checkout` erzeugt eine Stripe-Checkout-Sitzung im Testmodus (kein Live-Modus, keine echte Abbuchung). Ohne Schlüssel bleibt die Antwort `Kasse im Testmodus`.
 - CORS ist nur für `https://pulltopia.github.io` erlaubt.
 
 Stripe-Testschlüssel später setzen (nur `sk_test_…`, niemals `sk_live_…`), im Ordner `shop-test/worker`:

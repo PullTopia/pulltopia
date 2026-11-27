@@ -4,7 +4,7 @@ Kostenlose Cloudflare-Worker-Funktion unter:
 
 https://pulltopia-shop-checkout.pulltopia.workers.dev
 
-- Ohne gesetzten Schlüssel bleibt die Kasse im Testmodus. `POST /checkout` gibt `Kasse im Testmodus` zurück und führt keine Zahlung aus.
+- Mit gesetztem `sk_test_`-Schlüssel erzeugt `POST /checkout` eine echte Stripe-Test-Sitzung (locale `de`, Preise nur aus dem Katalog, Hinweis „Testkasse – es wird kein Geld abgebucht“). Ohne Schlüssel bleibt die Antwort `Kasse im Testmodus`.
 - Preise kommen ausschließlich aus `products.json` (live über `CATALOG_URL`) bzw. der Kopie `catalog.json`, nie aus dem Browser.
 - CORS nur für `https://pulltopia.github.io`.
 - Es dürfen nur `sk_test_…`-Schlüssel verwendet werden, nie `sk_live_`.
