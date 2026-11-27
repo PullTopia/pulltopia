@@ -1,0 +1,53 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mit TikTok verbinden · PullTopia Creator-Portal</title><meta name="description" content="Verbinde dein TikTok-Konto sicher mit dem PullTopia Creator-Portal (TikTok Login Kit). Nur lesend, jederzeit trennbar."><meta name="theme-color" content="#07061a"><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><link rel="preload" href="fonts/cinzel-var.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="portal.css"></head><body>
+<div class="wrap">
+<header class="top"><a class="brand" href="./" aria-label="PullTopia Creator-Portal – Start"><img src="img/logo-160.webp" width="46" height="46" alt="PullTopia – gekrönt­es silbernes P"><div><b>Pull<span>Topia</span></b><small>Creator-Portal</small></div></a>
+<nav class="top" aria-label="Hauptnavigation"><a href="./" aria-current="page">Start</a><a href="datenschutz.html">Datenschutz</a><a href="nutzungsbedingungen.html">Nutzungsbedingungen</a><a href="impressum.html">Impressum</a></nav></header>
+
+<main>
+<section class="hero"><img src="img/logo-400.webp" width="150" height="150" alt="PullTopia Krone und P"><h1>Dein TikTok. Dein PullTopia.</h1>
+<p class="lead">Verbinde dein TikTok-Konto mit dem PullTopia Creator-Portal. Deine neuesten öffentlichen Videos erscheinen dann in deiner PullTopia-Creator-Präsenz – für Fans der Trading-Card-Community.</p></section>
+
+<section class="card glow" id="connect" aria-live="polite">
+<div id="s-load"><p class="mut">Status wird geladen …</p></div>
+
+<div id="s-preview" hidden><div class="msg info"><b>Vorschau-Modus:</b> Diese Seite zeigt nur das Design. Die Verbindung mit TikTok ist hier noch nicht freigeschaltet.</div></div>
+
+<div id="s-flash" hidden></div>
+
+<div id="s-off" hidden>
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Mit TikTok verbinden</h2><span class="badge off">Nicht verbunden</span></div>
+<p class="mut" style="margin:8px 0 16px">Du meldest dich direkt bei TikTok an und entscheidest dort, welche Berechtigungen du erteilst. Dein TikTok-Passwort sehen wir nie.</p>
+<label class="chk"><input type="checkbox" id="consent"><span>Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> und die <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a> gelesen und möchte mein TikTok-Konto freiwillig verbinden.</span></label>
+<a class="btn" id="connect-btn" href="auth/tiktok/start" aria-disabled="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.3 1.6 3.8 3.9 4v3.1c-1.4.1-2.7-.3-3.9-1.1v6.1c0 3.6-2.5 6-5.7 6-3.1 0-5.6-2.4-5.6-5.5 0-3.3 2.8-5.8 6.2-5.4v3.2c-1.6-.4-3 .6-3 2.1 0 1.3 1 2.3 2.4 2.3 1.5 0 2.5-1.1 2.5-2.8V3h3.2z"/></svg><span>Mit TikTok verbinden</span></a>
+</div>
+
+<div id="s-on" hidden>
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">TikTok verbunden</h2><span class="badge on">✓ Verbunden</span></div>
+<p style="margin:10px 0 4px">Konto: <b id="acc-name"></b></p>
+<p class="mut">Erteilte Berechtigungen: <span id="acc-scopes"></span></p>
+<h3>Deine neuesten Videos</h3><p class="mut" id="v-note">Lade …</p><div class="videos" id="videos"></div>
+<h3>Mit dem PullTopia-Partnerprogramm verknüpfen</h3>
+<p class="mut">Du bist Partner im PullTopia-Partnerprogramm? Erzeuge einen einmaligen Verknüpfungscode und gib ihn in deinem Partner-Bereich ein. Der Code ist 30 Minuten gültig.</p>
+<div class="row" style="margin-top:10px"><button class="btn sec" id="code-btn" type="button">Verknüpfungscode erzeugen</button></div>
+<div id="code-box" hidden><div class="code" id="code-val"></div><p class="mut"><small>Gültig bis <span id="code-exp"></span> Uhr · einmal verwendbar</small></p></div>
+<h3>Verbindung beenden</h3>
+<p class="mut">Beim Trennen widerrufen wir den Zugriff bei TikTok und löschen deine Zugangsdaten und dein Portal-Konto bei PullTopia sofort.</p>
+<div class="row" style="margin-top:10px"><button class="btn danger" id="off-btn" type="button">TikTok trennen &amp; Daten löschen</button></div>
+<div id="off-confirm" hidden class="msg err" style="margin-top:14px"><p><b>Wirklich trennen?</b> Der Zugriff wird bei TikTok widerrufen, deine gespeicherten Daten werden gelöscht.</p><div class="row" style="margin-top:10px"><button class="btn danger" id="off-yes" type="button">Ja, trennen</button><button class="btn sec" id="off-no" type="button">Abbrechen</button></div></div>
+</div>
+</section>
+
+<section class="card"><h2>Was PullTopia von TikTok erhält</h2>
+<p class="mut" style="margin-bottom:14px">Wir nutzen das offizielle <b>TikTok Login Kit</b> und die <b>TikTok Display API</b> mit genau zwei Berechtigungen – nicht mehr.</p>
+<div class="grid">
+<div class="scope"><code>user.info.basic</code><p><b>Profil-Basisdaten</b><br>Deine TikTok-ID (Open ID) und dein Anzeigename. Damit zeigen wir dir, mit welchem Konto du verbunden bist.</p></div>
+<div class="scope"><code>video.list</code><p><b>Deine öffentlichen Videos</b><br>Titel/Beschreibung, Veröffentlichungszeitpunkt, Vorschaubild und Link deiner öffentlichen Videos – damit neue Videos in deiner PullTopia-Creator-Präsenz erscheinen.</p></div></div>
+<h3>Wofür wir das nutzen</h3><ul class="tick"><li>Anzeige deiner neuesten Videos in diesem Portal.</li><li>Hinweis auf neue Videos in deinem Partner-Bereich der PullTopia-Community (nur wenn du Partner bist und verknüpfst).</li></ul>
+<h3>Was wir nicht tun</h3><ul class="tick no"><li>Wir veröffentlichen nichts auf TikTok und ändern nichts an deinem Konto.</li><li>Wir sehen keine privaten Videos, keine Nachrichten, kein Passwort.</li><li>Wir verkaufen keine Daten und nutzen sie nicht für Werbung oder Profiling.</li></ul>
+<p class="mut" style="margin-top:12px"><small>Zugangsdaten werden nur auf unserem Server und verschlüsselt (AES-256-GCM) gespeichert – nie im Browser. Du kannst die Verbindung jederzeit hier oder in der TikTok-App unter „Einstellungen → Sicherheit &amp; Berechtigungen → Apps“ beenden.</small></p></section>
+
+<section class="card"><h2>So funktioniert's</h2><ol style="padding-left:22px"><li style="margin:8px 0"><b>Einverständnis bestätigen</b> und auf „Mit TikTok verbinden“ klicken.</li><li style="margin:8px 0"><b>Bei TikTok anmelden</b> und die Berechtigungen erlauben.</li><li style="margin:8px 0"><b>Zurück im Portal</b> siehst du dein verbundenes Konto und deine neuesten Videos.</li><li style="margin:8px 0"><b>Jederzeit trennen</b> – ein Klick, alles gelöscht.</li></ol></section>
+</main>
+
+<footer>© 2026 PullTopia · <a href="datenschutz.html">Datenschutzerklärung</a> · <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a> · <a href="impressum.html">Impressum</a></footer>
+</div><script src="portal.js" defer></script></body></html>
