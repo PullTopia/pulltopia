@@ -11,7 +11,7 @@
 <script>
 try{
   var q=new URLSearchParams(location.search).get("checkout");
-  var k="pulltopia-shop-test-intro-seen";
+  var k="pulltopia-shop-test-intro-v2";
   if(q==="success"||q==="cancel"){if(!localStorage.getItem(k))localStorage.setItem(k,"1");}
   else if(!localStorage.getItem(k))document.documentElement.classList.add("has-intro");
 }catch(e){}
@@ -26,18 +26,25 @@ try{
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 
 <div id="shop-intro" class="shop-intro" hidden aria-hidden="true">
-  <div class="intro-stage">
-    <div class="intro-glow" aria-hidden="true"></div>
-    <div class="intro-medallion">
-      <div class="intro-face intro-front">
-        <img src="../assets/img/logo-400.webp" width="400" height="400" alt="PullTopia">
-      </div>
-      <div class="intro-face intro-back" aria-hidden="true">
-        <img src="../assets/img/logo-400.webp" width="400" height="400" alt="">
+  <div class="loader">
+    <div class="loader-emblem-wrap">
+      <span class="loader-dot d1" aria-hidden="true"></span>
+      <span class="loader-dot d2" aria-hidden="true"></span>
+      <span class="loader-dot d3" aria-hidden="true"></span>
+      <span class="loader-dot d4" aria-hidden="true"></span>
+      <span class="loader-dot d5" aria-hidden="true"></span>
+      <span class="loader-dot d6" aria-hidden="true"></span>
+      <div class="loader-glow" aria-hidden="true"></div>
+      <div class="loader-emblem">
+        <img src="../assets/img/logo-400.webp" width="100" height="100" alt="PullTopia">
       </div>
     </div>
+    <p class="loader-wordmark">PULLTOPIA</p>
+    <p class="loader-sub">TRADING CARDS</p>
+    <div class="loader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Laden">
+      <span class="loader-bar-fill"></span>
+    </div>
   </div>
-  <p class="intro-hint">Tippen oder Taste zum Überspringen</p>
 </div>
 
 <div id="wipe" class="wipe" hidden aria-hidden="true"></div>

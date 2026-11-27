@@ -7,7 +7,7 @@
 - Produkte und Preise stehen in `products.json` (alle Einträge sind Beispielprodukte).
 - Warenkorb liegt lokal im Browser. „Zur Kasse“ ruft den Worker auf, der Preise nur aus dem Katalog übernimmt.
 
-- Beim ersten Besuch dreht sich kurz das gekrönte PullTopia-P (3D, Neon) und blendet nach etwa 1,7 Sekunden aus. Ein Klick, Tippen oder eine Taste überspringt die Animation. Unter `prefers-reduced-motion` gibt es nur ein kurzes Ein-/Ausblenden, keine Drehung. Die Markierung liegt in `localStorage` (`pulltopia-shop-test-intro-seen`); nach Stripe-Rückkehr und beim nächsten Besuch erscheint die Intro nicht. Sie blockiert Warenkorb, Kasse und Seiteninhalt nicht.
+- Beim ersten Besuch erscheint ein flacher Ladebildschirm: das runde gekrönte PullTopia-P dreht sich in 2D, darunter die Wortmarke PULLTOPIA, der Untertitel TRADING CARDS und ein Verlaufsbalken (ca. 1,7 s), danach weicher Übergang in den Shop. Klick, Tippen oder eine Taste überspringt. Unter `prefers-reduced-motion` entfällt die Drehung. Die Markierung liegt in `localStorage` (`pulltopia-shop-test-intro-v2`); nach Stripe-Rückkehr und beim nächsten Besuch erscheint der Loader nicht. Er blockiert Warenkorb, Kasse und Seiteninhalt nicht.
 
 ## Checkout-Worker
 

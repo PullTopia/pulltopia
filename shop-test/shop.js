@@ -6,7 +6,7 @@
 
   const $ = (id) => document.getElementById(id);
 
-  const INTRO_KEY = "pulltopia-shop-test-intro-seen";
+  const INTRO_KEY = "pulltopia-shop-test-intro-v2";
 
   function markIntroSeen() {
     try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* ignore */ }
@@ -30,8 +30,7 @@
     el.setAttribute("aria-modal", "true");
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const spinMs = reduce ? 0 : 1700;
-    const fadeMs = reduce ? 400 : 400;
+    const fadeMs = 400;
     const holdMs = reduce ? 700 : 1700;
     let closed = false;
     let fadeTimer = 0;
@@ -75,7 +74,7 @@
       fadeTimer = window.setTimeout(closeIntro, holdMs);
     };
 
-    const img = el.querySelector(".intro-front img");
+    const img = el.querySelector(".loader-emblem img");
     if (img && !img.complete) {
       img.addEventListener("load", start, { once: true });
       img.addEventListener("error", start, { once: true });
