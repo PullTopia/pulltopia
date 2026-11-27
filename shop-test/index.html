@@ -8,6 +8,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0a10">
 <link rel="canonical" href="https://pulltopia.github.io/pulltopia/shop-test/">
+<script>
+try{
+  var q=new URLSearchParams(location.search).get("checkout");
+  var k="pulltopia-shop-test-intro-seen";
+  if(q==="success"||q==="cancel"){if(!localStorage.getItem(k))localStorage.setItem(k,"1");}
+  else if(!localStorage.getItem(k))document.documentElement.classList.add("has-intro");
+}catch(e){}
+</script>
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../neon/fonts/cinzel-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,6 +24,21 @@
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
+
+<div id="shop-intro" class="shop-intro" hidden aria-hidden="true">
+  <div class="intro-stage">
+    <div class="intro-glow" aria-hidden="true"></div>
+    <div class="intro-medallion">
+      <div class="intro-face intro-front">
+        <img src="../assets/img/logo-400.webp" width="400" height="400" alt="PullTopia">
+      </div>
+      <div class="intro-face intro-back" aria-hidden="true">
+        <img src="../assets/img/logo-400.webp" width="400" height="400" alt="">
+      </div>
+    </div>
+  </div>
+  <p class="intro-hint">Tippen oder Taste zum Überspringen</p>
+</div>
 
 <div id="wipe" class="wipe" hidden aria-hidden="true"></div>
 

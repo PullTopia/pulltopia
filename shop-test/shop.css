@@ -205,3 +205,93 @@ a{color:var(--cyan)}
   .toolbar{display:none;padding-top:0}
   .toolbar.open{display:grid}
 }
+
+/* First-visit intro: 3D crowned-P medallion. Overlay only, no layout shift. */
+html.has-intro{overflow:hidden}
+.shop-intro{
+  display:none;
+  position:fixed;inset:0;z-index:100;
+  align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 46%, rgba(168,85,247,.22), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(34,211,238,.12), transparent 70%),
+    var(--bg);
+  cursor:pointer;
+  opacity:1;
+}
+html.has-intro .shop-intro,
+html.has-intro .shop-intro[hidden]{display:flex !important}
+.shop-intro.is-leaving{
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .4s ease;
+}
+.intro-stage{
+  position:relative;
+  width:min(72vw,320px);
+  height:min(72vw,320px);
+  perspective:800px;
+  perspective-origin:50% 48%;
+}
+.intro-glow{
+  position:absolute;inset:-18%;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(238,66,238,.28), transparent 58%),
+    radial-gradient(circle at 50% 50%, rgba(34,211,238,.22), transparent 70%);
+  filter:blur(8px);
+  pointer-events:none;
+  z-index:0;
+  opacity:.85;
+  transform:translateZ(0);
+}
+html.has-intro.is-intro-ready .intro-glow{
+  animation:shop-intro-glow 1.7s ease-in-out both;
+}
+.intro-medallion{
+  position:relative;z-index:1;
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  transform:rotateY(-30deg) rotateX(12deg) scale(.86);
+  will-change:transform;
+}
+html.has-intro.is-intro-ready .intro-medallion{
+  animation:shop-intro-spin 1.7s cubic-bezier(.37,0,.63,1) both;
+}
+.intro-face{
+  position:absolute;inset:0;
+  border-radius:50%;
+  overflow:hidden;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  box-shadow:
+    0 0 0 1px rgba(215,222,232,.28),
+    0 12px 40px rgba(0,0,0,.45);
+  transform:translateZ(0);
+}
+.intro-face img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.intro-back{transform:rotateY(180deg)}
+.intro-hint{
+  margin:0;
+  color:var(--muted);
+  font-size:.82rem;
+  letter-spacing:.04em;
+  text-align:center;
+  opacity:.85;
+  z-index:1;
+}
+@keyframes shop-intro-spin{
+  0%{transform:rotateY(-30deg) rotateX(12deg) scale(.86)}
+  100%{transform:rotateY(360deg) rotateX(0deg) scale(1)}
+}
+@keyframes shop-intro-glow{
+  0%{opacity:.45;transform:scale(.88)}
+  55%{opacity:1;transform:scale(1.05)}
+  100%{opacity:.8;transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce){
+  html.has-intro.is-intro-ready .intro-medallion,
+  html.has-intro.is-intro-ready .intro-glow{animation:none}
+  .intro-medallion{transform:none}
+  .shop-intro.is-leaving{transition:opacity .35s ease}
+}

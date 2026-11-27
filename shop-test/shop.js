@@ -5,6 +5,86 @@
   const CATS = { pokemon: "Pokémon", onepiece: "One Piece", yugioh: "Yu-Gi-Oh!", dragonball: "Dragon Ball" };
 
   const $ = (id) => document.getElementById(id);
+
+  const INTRO_KEY = "pulltopia-shop-test-intro-seen";
+
+  function markIntroSeen() {
+    try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* ignore */ }
+    document.documentElement.classList.remove("has-intro", "is-intro-ready");
+  }
+
+  function setupIntro() {
+    const root = document.documentElement;
+    const el = $("shop-intro");
+    if (!el) return;
+    if (!root.classList.contains("has-intro")) {
+      el.hidden = true;
+      el.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    el.hidden = false;
+    el.setAttribute("aria-hidden", "false");
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "PullTopia");
+    el.setAttribute("aria-modal", "true");
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const spinMs = reduce ? 0 : 1700;
+    const fadeMs = reduce ? 400 : 400;
+    const holdMs = reduce ? 700 : 1700;
+    let closed = false;
+    let fadeTimer = 0;
+    let closeTimer = 0;
+
+    const closeIntro = () => {
+      if (closed) return;
+      closed = true;
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(closeTimer);
+      el.classList.add("is-leaving");
+      closeTimer = window.setTimeout(() => {
+        el.hidden = true;
+        el.setAttribute("aria-hidden", "true");
+        el.removeAttribute("role");
+        el.removeAttribute("aria-modal");
+        el.removeEventListener("click", skip);
+        el.removeEventListener("touchend", skip);
+        document.removeEventListener("keydown", skip);
+        markIntroSeen();
+      }, fadeMs);
+    };
+
+    const skip = (e) => {
+      if (closed) return;
+      if (e && e.type === "keydown") {
+        if (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta") return;
+      }
+      closeIntro();
+    };
+
+    el.addEventListener("click", skip);
+    el.addEventListener("touchend", skip, { passive: true });
+    document.addEventListener("keydown", skip);
+
+    let started = false;
+    const start = () => {
+      if (closed || started) return;
+      started = true;
+      root.classList.add("is-intro-ready");
+      fadeTimer = window.setTimeout(closeIntro, holdMs);
+    };
+
+    const img = el.querySelector(".intro-front img");
+    if (img && !img.complete) {
+      img.addEventListener("load", start, { once: true });
+      img.addEventListener("error", start, { once: true });
+      window.setTimeout(start, 400);
+    } else {
+      start();
+    }
+  }
+
   const config = window.PULLTOPIA_SHOP_CONFIG || {};
   let catalog = { products: [], taxNote: "§ 19 UStG: Kein Ausweis der Umsatzsteuer", shippingNote: "" };
   let filter = { cat: "all", lang: "all", avail: "all", q: "", sort: "neu" };
@@ -452,6 +532,7 @@
   }
 
   async function init() {
+    setupIntro();
     bind();
     syncCount();
     try {
