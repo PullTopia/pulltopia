@@ -69,23 +69,18 @@ try{
   </button>
 </header>
 
-<div class="test-banner" role="status">Testseite – noch kein echter Verkauf. Alle Artikel sind Beispielprodukte ohne echten Lagerbestand.</div>
+<div class="test-banner" role="status">Testseite – noch kein echter Verkauf.</div>
 
 <div id="inhalt">
   <section id="shop-view" class="view shop-view" role="tabpanel" aria-labelledby="tab-shop" hidden>
     <div class="hero">
       <p class="ey">PullTopia Shop · Test</p>
       <h1>Dein Shop.<br><span class="grad">Im Neon-Licht.</span></h1>
-      <p class="lead">Stöbere durch Beispielartikel für Pokémon, One Piece, Yu-Gi-Oh! und Dragon Ball. Warenkorb und Kasse sind zum Ausprobieren da – es wird nichts wirklich verkauft.</p>
+      <p class="lead">Vorschau auf bestellte Artikel, die noch nicht da sind. Es wird nichts wirklich verkauft.</p>
       <div class="cats" aria-label="Schnellwahl">
         <button type="button" class="chip" data-cat="all">Alle</button>
         <button type="button" class="chip" data-cat="pokemon">Pokémon</button>
-        <button type="button" class="chip" data-cat="onepiece">One Piece</button>
-        <button type="button" class="chip" data-cat="yugioh">Yu-Gi-Oh!</button>
-        <button type="button" class="chip" data-cat="dragonball">Dragon Ball</button>
-        <button type="button" class="chip" data-cat="neuheit">Neuheiten</button>
-        <button type="button" class="chip" data-cat="vorbestellung">Vorbestellung</button>
-        <button type="button" class="chip" data-cat="sale">Sale</button>
+        <button type="button" class="chip" data-cat="vorschau">Vorschau</button>
       </div>
     </div>
 
@@ -112,6 +107,7 @@ try{
           <option value="in_stock">Auf Lager</option>
           <option value="sold_out">Ausverkauft</option>
           <option value="preorder">Vorbestellung</option>
+          <option value="preview">Noch nicht lieferbar</option>
         </select>
       </label>
       <label>Sortierung
@@ -127,12 +123,12 @@ try{
 
     <p class="result" id="result-meta"></p>
     <div class="grid" id="grid"></div>
-    <p class="empty" id="empty" hidden>Keine Beispielprodukte passen zu dieser Auswahl.</p>
+    <p class="empty" id="empty" hidden>Keine Artikel passen zu dieser Auswahl.</p>
   </section>
 
   <section id="detail-view" class="view detail-view" hidden>
     <nav class="crumbs" id="crumbs" aria-label="Brotkrumen"></nav>
-    <button type="button" class="back" id="detail-back">← Alle Beispielprodukte</button>
+    <button type="button" class="back" id="detail-back">← Alle Artikel</button>
     <article class="detail" id="detail"></article>
     <div class="detail-sticky" id="detail-sticky" hidden></div>
   </section>

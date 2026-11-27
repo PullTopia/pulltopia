@@ -4,7 +4,7 @@
 
 - Test-URL: https://pulltopia.github.io/pulltopia/shop-test/
 - Umschalter **Shop | Discord**: Auswahl liegt in `localStorage`, Links mit `#shop` bzw. `#discord`.
-- Produkte und Preise stehen in `products.json` (alle Einträge sind Beispielprodukte).
+- Die sichtbaren Artikel sind eine Vorschau auf bestellte, noch nicht eingetroffene Produkte (kein Preis, nicht kaufbar). Der Worker lehnt sie ohne Katalogpreis ab.
 - Warenkorb liegt lokal im Browser. „Zur Kasse“ ruft den Worker auf, der Preise nur aus dem Katalog übernimmt.
 - Produktseite unter `#produkt/<id>` (Klick auf eine Karte, Zurück-Button und Browser-Zurück, Deep-Link). Preise bleiben serverseitig im Worker gültig.
 

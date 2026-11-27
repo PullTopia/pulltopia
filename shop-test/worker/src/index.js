@@ -58,14 +58,17 @@ function validateItems(catalog, items) {
     const p = products.find((x) => x.id === id);
     if (!p) throw new Error("Unbekanntes Produkt.");
     if (p.status === "sold_out") throw new Error(`${p.name} ist ausverkauft.`);
+    const unit = Number(p.priceCents);
+    const purchasable = Number.isInteger(unit) && unit > 0 && p.status !== "preview";
+    if (!purchasable) {
+      throw new Error(`${p.name} ist noch nicht lieferbar.`);
+    }
     if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
       throw new Error("Ungültige Menge.");
     }
     if (p.status !== "preorder" && qty > p.stock) {
       throw new Error(`Nicht genug Bestand für ${p.name}.`);
     }
-    const unit = Number(p.priceCents);
-    if (!Number.isInteger(unit) || unit < 1) throw new Error("Ungültiger Preis im Katalog.");
     lines.push({
       id: p.id,
       name: p.name,

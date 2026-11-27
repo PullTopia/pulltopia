@@ -2,7 +2,7 @@
   const MODE_KEY = "pulltopia-shop-test-mode";
   const CART_KEY = "pulltopia-shop-test-cart";
   const LANGS = { de: "Deutsch", en: "Englisch", jp: "Japanisch", kr: "Koreanisch", cn: "Chinesisch" };
-  const CATS = { pokemon: "Pokémon", onepiece: "One Piece", yugioh: "Yu-Gi-Oh!", dragonball: "Dragon Ball" };
+  const CATS = { pokemon: "Pokémon", vorschau: "Vorschau" };
 
   const $ = (id) => document.getElementById(id);
 
@@ -113,7 +113,10 @@
     el.textContent = String(n);
   };
 
+  const hasPrice = (p) => Number.isInteger(p.priceCents) && p.priceCents > 0;
+
   const badge = (p) => {
+    if (p.status === "preview") return `<span class="badge preview">Vorschau</span>`;
     if (p.status === "sold_out") return `<span class="badge out">Ausverkauft</span>`;
     if (p.status === "preorder") return `<span class="badge pre">Vorbestellung</span>`;
     if (p.stock > 0 && p.stock < 10) return `<span class="badge stock">Nur noch ${p.stock}</span>`;
@@ -121,12 +124,16 @@
   };
 
   const priceBlock = (p) => {
+    if (!hasPrice(p)) {
+      return `<div class="price pending">Preis folgt</div>
+      <div class="tax">${catalog.taxNote}</div>`;
+    }
     const sale = p.compareAtCents && p.compareAtCents > p.priceCents;
     return `<div class="price">${sale ? `<s>${euro(p.compareAtCents)}</s>` : ""}${euro(p.priceCents)}</div>
       <div class="tax">${catalog.taxNote}</div>`;
   };
 
-  const canAdd = (p) => p && p.status !== "sold_out";
+  const canAdd = (p) => p && hasPrice(p) && p.status !== "sold_out" && p.status !== "preview";
 
   const escapeHtml = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -144,6 +151,9 @@
   const lupeIcon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20" stroke-linecap="round"/></svg>`;
 
   function stockLine(p) {
+    if (p.status === "preview") {
+      return `<p class="stock-line"><span class="dot wait" aria-hidden="true"></span><span>Noch nicht lieferbar</span></p>`;
+    }
     if (p.status === "sold_out") {
       return `<p class="stock-line"><span class="dot out" aria-hidden="true"></span><span>Ausverkauft <span class="ex-mark" style="display:inline">Beispielstatus</span></span></p>`;
     }
@@ -189,7 +199,7 @@
     if (plus) plus.disabled = qty >= max || !canAdd(p);
     const label = canAdd(p)
       ? `In den Warenkorb – ${euro(p.priceCents * qty)}`
-      : "Ausverkauft";
+      : p.status === "preview" || !hasPrice(p) ? "Noch nicht lieferbar" : "Ausverkauft";
     view.querySelectorAll("[data-add-detail]").forEach((btn) => {
       btn.textContent = label;
       btn.disabled = !canAdd(p);
@@ -223,7 +233,8 @@
 
   function matches(p) {
     const { cat, lang, avail, q } = filter;
-    if (cat === "neuheit" && !(p.tags || []).includes("neuheit")) return false;
+    if (cat === "vorschau" && !(p.tags || []).includes("vorschau") && p.status !== "preview") return false;
+    else if (cat === "neuheit" && !(p.tags || []).includes("neuheit")) return false;
     else if (cat === "vorbestellung" && p.status !== "preorder" && !(p.tags || []).includes("vorbestellung")) return false;
     else if (cat === "sale" && !(p.tags || []).includes("sale") && !(p.compareAtCents > p.priceCents)) return false;
     else if (["pokemon", "onepiece", "yugioh", "dragonball"].includes(cat) && p.category !== cat) return false;
@@ -238,8 +249,8 @@
 
   function sorted(list) {
     const arr = list.slice();
-    if (filter.sort === "price-asc") arr.sort((a, b) => a.priceCents - b.priceCents);
-    else if (filter.sort === "price-desc") arr.sort((a, b) => b.priceCents - a.priceCents);
+    if (filter.sort === "price-asc") arr.sort((a, b) => (a.priceCents ?? Infinity) - (b.priceCents ?? Infinity));
+    else if (filter.sort === "price-desc") arr.sort((a, b) => (b.priceCents ?? -Infinity) - (a.priceCents ?? -Infinity));
     else if (filter.sort === "name") arr.sort((a, b) => a.name.localeCompare(b.name, "de"));
     else arr.sort((a, b) => Number((b.tags || []).includes("neuheit")) - Number((a.tags || []).includes("neuheit")));
     return arr;
@@ -253,14 +264,15 @@
         <img src="${p.image}" alt="">
         ${badge(p)}
         ${sale ? `<span class="badge sale">Sale</span>` : ""}
-        <span class="ex">Beispielprodukt</span>
+        <span class="ex">${p.status === "preview" ? "Vorschau – bestellt, noch nicht da" : "Beispielprodukt"}</span>
       </a>
       <div class="body">
-        <p class="meta">${CATS[p.category] || p.category} · ${LANGS[p.language] || p.language}</p>
+        <p class="meta">${CATS[p.category] || p.category}${LANGS[p.language] ? ` · ${LANGS[p.language]}` : ""}${p.status === "preview" ? " · Vorschau – bestellt, noch nicht da" : ""}</p>
         <h2><a href="#produkt/${encodeURIComponent(p.id)}">${p.name}</a></h2>
         ${priceBlock(p)}
+        ${stockLine(p)}
         <div class="actions">
-          <button class="btn" type="button" data-add="${p.id}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : "In den Warenkorb"}</button>
+          <button class="btn" type="button" data-add="${p.id}" ${disabled ? "disabled" : ""}>${disabled ? (p.status === "preview" || !hasPrice(p) ? "Noch nicht lieferbar" : "Ausverkauft") : "In den Warenkorb"}</button>
         </div>
       </div>
     </article>`;
@@ -269,7 +281,7 @@
   function renderGrid() {
     const list = sorted(catalog.products.filter(matches));
     $("grid").innerHTML = list.map(cardHtml).join("");
-    $("result-meta").textContent = `${list.length} Beispielprodukt${list.length === 1 ? "" : "e"}`;
+    $("result-meta").textContent = `${list.length} Artikel`;
     $("empty").hidden = list.length > 0;
     document.querySelectorAll(".chip").forEach((c) => {
       c.setAttribute("aria-pressed", String(c.dataset.cat === filter.cat));
@@ -294,7 +306,7 @@
     const exampleLabel = escapeHtml(info.exampleLabel || "Beispieltext");
     const delivery = escapeHtml(p.deliveryTime || catalog.shippingNote || "Lieferzeit folgt");
     const name = escapeHtml(p.name);
-    const alt = `${name} (Beispielprodukt)`;
+    const alt = p.status === "preview" ? name : `${name} (Beispielprodukt)`;
     const crumbs = $("crumbs");
     if (crumbs) {
       crumbs.innerHTML = `
@@ -313,22 +325,22 @@
           <img src="${escapeHtml(p.image)}" alt="${alt}">
           ${badge(p)}
           ${sale ? `<span class="badge sale">Sale</span>` : ""}
-          <span class="ex">Beispielprodukt</span>
+          <span class="ex">${p.status === "preview" ? "Vorschau – bestellt, noch nicht da" : "Beispielprodukt"}</span>
           <button type="button" class="zoom-btn" data-zoom="${escapeHtml(p.image)}" data-zoom-alt="${alt}" aria-label="Bild vergrößern">${lupeIcon}</button>
         </div>
       </div>
       <div class="detail-copy">
-        <p class="meta">${escapeHtml(catLabel)} · ${escapeHtml(LANGS[p.language] || p.language)} · Beispielprodukt</p>
+        <p class="meta">${escapeHtml(catLabel)}${LANGS[p.language] ? ` · ${escapeHtml(LANGS[p.language])}` : ""}${p.status === "preview" ? " · Vorschau – bestellt, noch nicht da" : " · Beispielprodukt"}</p>
         <h1>${name}</h1>
-        <p class="detail-price">${sale ? `<s>${euro(p.compareAtCents)}</s>` : ""}${euro(p.priceCents)}</p>
-        <p class="detail-tax">${escapeHtml(catalog.taxNote)} · zzgl. Versandkosten</p>
+        <p class="detail-price${hasPrice(p) ? "" : " pending"}">${hasPrice(p) ? `${sale ? `<s>${euro(p.compareAtCents)}</s>` : ""}${euro(p.priceCents)}` : "Preis folgt"}</p>
+        <p class="detail-tax">${escapeHtml(catalog.taxNote)}${hasPrice(p) ? " · zzgl. Versandkosten" : ""}</p>
         ${stockLine(p)}
         <div class="detail-qty" role="group" aria-label="Menge">
           <button type="button" data-detail-qty="-1" aria-label="Weniger" ${disabled ? "disabled" : ""}>−</button>
           <span id="detail-qty-val">1</span>
           <button type="button" data-detail-qty="1" aria-label="Mehr" ${disabled ? "disabled" : ""}>+</button>
         </div>
-        <button class="btn-cart" type="button" data-add-detail="${escapeHtml(p.id)}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : `In den Warenkorb – ${euro(p.priceCents)}`}</button>
+        <button class="btn-cart" type="button" data-add-detail="${escapeHtml(p.id)}" ${disabled ? "disabled" : ""}>${disabled ? (p.status === "preview" || !hasPrice(p) ? "Noch nicht lieferbar" : "Ausverkauft") : `In den Warenkorb – ${euro(p.priceCents)}`}</button>
         <div class="info-box">
           <ul>
             <li>${checkIcon}<span>${escapeHtml(info.original || "Original & versiegelt")}<span class="ex-mark">${exampleLabel}</span></span></li>
@@ -341,7 +353,7 @@
     const sticky = $("detail-sticky");
     if (sticky) {
       sticky.hidden = false;
-      sticky.innerHTML = `<button class="btn-cart" type="button" data-add-detail="${escapeHtml(p.id)}" ${disabled ? "disabled" : ""}>${disabled ? "Ausverkauft" : `In den Warenkorb – ${euro(p.priceCents)}`}</button>`;
+      sticky.innerHTML = `<button class="btn-cart" type="button" data-add-detail="${escapeHtml(p.id)}" ${disabled ? "disabled" : ""}>${disabled ? (p.status === "preview" || !hasPrice(p) ? "Noch nicht lieferbar" : "Ausverkauft") : `In den Warenkorb – ${euro(p.priceCents)}`}</button>`;
     }
     syncDetailTotals(p);
     requestAnimationFrame(() => {
@@ -370,7 +382,7 @@
           <img src="${p.image}" alt="">
           <div>
             <strong>${p.name}</strong>
-            <div class="meta">Beispielprodukt · ${euro(p.priceCents)}</div>
+            <div class="meta">${p.status === "preview" ? "Vorschau – bestellt, noch nicht da" : "Beispielprodukt"}${hasPrice(p) ? ` · ${euro(p.priceCents)}` : " · Preis folgt"}</div>
             <div class="qty">
               <button type="button" data-qty="${id}" data-d="-1" aria-label="Weniger">−</button>
               <span>${qty}</span>

@@ -3,174 +3,144 @@
   "currency": "EUR",
   "taxNote": "§ 19 UStG: Kein Ausweis der Umsatzsteuer",
   "shippingNote": "Im Test: Versandkosten und Lieferzeiten folgen. Kein echter Versand.",
+  "infoBox": {
+    "original": "Original & versiegelt",
+    "packaging": "Sicher verpackt",
+    "exampleLabel": "Beispieltext"
+  },
   "products": [
     {
-      "id": "ex-pk-de-display",
-      "name": "Beispielprodukt: Neon-Display (deutsch)",
-      "example": true,
+      "id": "ord-espeon-umbreon-set",
+      "name": "30th Celebration Espeon ex & Umbreon ex Set (1 Box)",
+      "example": false,
       "category": "pokemon",
-      "language": "de",
-      "priceCents": 12999,
-      "compareAtCents": null,
-      "stock": 6,
-      "status": "in_stock",
-      "tags": ["neuheit"],
-      "image": "img/pokemon-de.svg",
-      "description": "Beispielartikel für die Testseite, kein echtes Angebot und kein echter Lagerbestand. Dient nur zur Prüfung von Karten, Filter und Warenkorb."
-    },
-    {
-      "id": "ex-pk-jp-etb",
-      "name": "Beispielprodukt: Trainer-Box (japanisch)",
-      "example": true,
-      "category": "pokemon",
-      "language": "jp",
-      "priceCents": 8999,
-      "compareAtCents": null,
-      "stock": 3,
-      "status": "in_stock",
-      "tags": ["neuheit"],
-      "image": "img/pokemon-jp.svg",
-      "description": "Beispielartikel mit knappem Bestand, damit das Abzeichen „Nur noch 3“ sichtbar wird. Kein echtes Produkt."
-    },
-    {
-      "id": "ex-pk-en-bundle",
-      "name": "Beispielprodukt: Sammel-Bundle (englisch)",
-      "example": true,
-      "category": "pokemon",
-      "language": "en",
-      "priceCents": 5499,
-      "compareAtCents": 6999,
-      "stock": 12,
-      "status": "in_stock",
-      "tags": ["sale"],
-      "image": "img/pokemon-en.svg",
-      "description": "Beispielartikel im Sale-Zustand (Streichpreis nur zur Demonstration). Kein echtes Angebot."
-    },
-    {
-      "id": "ex-pk-de-soldout",
-      "name": "Beispielprodukt: Promo-Set (ausverkauft)",
-      "example": true,
-      "category": "pokemon",
-      "language": "de",
-      "priceCents": 2499,
+      "priceCents": null,
       "compareAtCents": null,
       "stock": 0,
-      "status": "sold_out",
-      "tags": [],
-      "image": "img/soldout.svg",
-      "description": "Beispielartikel im Status Ausverkauft. Lässt sich nicht in den Warenkorb legen."
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/01-espeon-umbreon-set.webp",
+      "description": "30th Celebration Espeon ex & Umbreon ex Set (1 Box)",
+      "deliveryTime": "folgt"
     },
     {
-      "id": "ex-pk-jp-preorder",
-      "name": "Beispielprodukt: Premium-Set (Vorbestellung)",
-      "example": true,
+      "id": "ord-espeon-umbreon-luxury-cn",
+      "name": "30th Celebration Espeon & Umbreon Luxury Card Set (vereinfachtes Chinesisch)",
+      "example": false,
       "category": "pokemon",
-      "language": "jp",
-      "priceCents": 16499,
+      "priceCents": null,
       "compareAtCents": null,
       "stock": 0,
-      "status": "preorder",
-      "tags": ["vorbestellung", "neuheit"],
-      "image": "img/preorder.svg",
-      "description": "Beispielartikel für den Vorbestell-Status. Kein echtes Release-Datum und keine echte Reservierung."
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/02-espeon-umbreon-luxury-cn.webp",
+      "description": "30th Celebration Espeon & Umbreon Luxury Card Set (vereinfachtes Chinesisch)",
+      "deliveryTime": "folgt",
+      "language": "cn"
     },
     {
-      "id": "ex-op-jp-box",
-      "name": "Beispielprodukt: Booster-Display (One Piece, JP)",
-      "example": true,
-      "category": "onepiece",
-      "language": "jp",
-      "priceCents": 11499,
-      "compareAtCents": null,
-      "stock": 8,
-      "status": "in_stock",
-      "tags": ["neuheit"],
-      "image": "img/onepiece-jp.svg",
-      "description": "Beispielartikel der Kategorie One Piece. Kein offizielles Produkt, nur Testdaten."
-    },
-    {
-      "id": "ex-op-de-starter",
-      "name": "Beispielprodukt: Starter-Deck (One Piece, DE)",
-      "example": true,
-      "category": "onepiece",
-      "language": "de",
-      "priceCents": 1999,
-      "compareAtCents": 2499,
-      "stock": 15,
-      "status": "in_stock",
-      "tags": ["sale"],
-      "image": "img/onepiece-de.svg",
-      "description": "Beispielartikel mit Sale-Kennzeichnung. Kein echter Preis und kein echter Bestand."
-    },
-    {
-      "id": "ex-yg-de-tin",
-      "name": "Beispielprodukt: Sammel-Tin (Yu-Gi-Oh!, DE)",
-      "example": true,
-      "category": "yugioh",
-      "language": "de",
-      "priceCents": 2999,
-      "compareAtCents": null,
-      "stock": 4,
-      "status": "in_stock",
-      "tags": [],
-      "image": "img/yugioh-de.svg",
-      "description": "Beispielartikel der Kategorie Yu-Gi-Oh!. Kein offizielles Produkt."
-    },
-    {
-      "id": "ex-yg-en-box",
-      "name": "Beispielprodukt: Display (Yu-Gi-Oh!, EN)",
-      "example": true,
-      "category": "yugioh",
-      "language": "en",
-      "priceCents": 9999,
-      "compareAtCents": null,
-      "stock": 2,
-      "status": "in_stock",
-      "tags": ["neuheit"],
-      "image": "img/yugioh-en.svg",
-      "description": "Beispielartikel mit sehr knappem Bestand. Kein echtes Angebot."
-    },
-    {
-      "id": "ex-db-jp-box",
-      "name": "Beispielprodukt: Booster-Box (Dragon Ball, JP)",
-      "example": true,
-      "category": "dragonball",
-      "language": "jp",
-      "priceCents": 10999,
-      "compareAtCents": null,
-      "stock": 5,
-      "status": "in_stock",
-      "tags": ["neuheit"],
-      "image": "img/dragonball-jp.svg",
-      "description": "Beispielartikel der Kategorie Dragon Ball. Kein offizielles Produkt."
-    },
-    {
-      "id": "ex-db-de-preorder",
-      "name": "Beispielprodukt: Special-Set (Dragon Ball, Vorbestellung)",
-      "example": true,
-      "category": "dragonball",
-      "language": "de",
-      "priceCents": 7999,
+      "id": "ord-mewtwo-dragonite-combo",
+      "name": "Happy Combo Set Mewtwo ex & Dragonite ex – Trainer Starter Box (vereinfachtes Chinesisch)",
+      "example": false,
+      "category": "pokemon",
+      "priceCents": null,
       "compareAtCents": null,
       "stock": 0,
-      "status": "preorder",
-      "tags": ["vorbestellung"],
-      "image": "img/dragonball-de.svg",
-      "description": "Weiteres Vorbestell-Beispiel. Es wird nichts wirklich reserviert."
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/03-mewtwo-dragonite-combo.webp",
+      "description": "Happy Combo Set Mewtwo ex & Dragonite ex – Trainer Starter Box (vereinfachtes Chinesisch)",
+      "deliveryTime": "folgt",
+      "language": "cn"
     },
     {
-      "id": "ex-sale-mix",
-      "name": "Beispielprodukt: Mix-Paket (Sale)",
-      "example": true,
+      "id": "ord-vunion-connecting-box",
+      "name": "V-Union Connecting Box – 3er-Set (vereinfachtes Chinesisch)",
+      "example": false,
       "category": "pokemon",
-      "language": "de",
-      "priceCents": 3999,
-      "compareAtCents": 5999,
-      "stock": 9,
-      "status": "in_stock",
-      "tags": ["sale"],
-      "image": "img/sale.svg",
-      "description": "Beispiel-Sale-Paket über mehrere Motive hinweg, nur zu Testzwecken."
+      "priceCents": null,
+      "compareAtCents": null,
+      "stock": 0,
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/04-vunion-connecting-box.webp",
+      "description": "V-Union Connecting Box – 3er-Set (vereinfachtes Chinesisch)",
+      "deliveryTime": "folgt",
+      "language": "cn"
+    },
+    {
+      "id": "ord-greninja-sylveon-display",
+      "name": "30th Anniversary Celebration Greninja & Sylveon Display Set",
+      "example": false,
+      "category": "pokemon",
+      "priceCents": null,
+      "compareAtCents": null,
+      "stock": 0,
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/05-greninja-sylveon-display.webp",
+      "description": "30th Anniversary Celebration Greninja & Sylveon Display Set",
+      "deliveryTime": "folgt"
+    },
+    {
+      "id": "ord-espeon-umbreon-luxury-cn-v2",
+      "name": "30th Anniversary Espeon & Umbreon Luxury Card Set (CN), Variante 2",
+      "example": false,
+      "category": "pokemon",
+      "priceCents": null,
+      "compareAtCents": null,
+      "stock": 0,
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/06-espeon-umbreon-luxury-cn-v2.webp",
+      "description": "30th Anniversary Espeon & Umbreon Luxury Card Set (CN), Variante 2",
+      "deliveryTime": "folgt",
+      "language": "cn"
+    },
+    {
+      "id": "ord-greninja-sylveon-display-cn-v2",
+      "name": "30th Celebration Greninja & Sylveon Display Set (vereinfachtes Chinesisch), Variante 2",
+      "example": false,
+      "category": "pokemon",
+      "priceCents": null,
+      "compareAtCents": null,
+      "stock": 0,
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/07-greninja-sylveon-display-cn-v2.webp",
+      "description": "30th Celebration Greninja & Sylveon Display Set (vereinfachtes Chinesisch), Variante 2",
+      "deliveryTime": "folgt",
+      "language": "cn"
+    },
+    {
+      "id": "ord-gem-vol7-psyduck",
+      "name": "Gem Vol.7 Booster Box (Psyduck-Motiv)",
+      "example": false,
+      "category": "pokemon",
+      "priceCents": null,
+      "compareAtCents": null,
+      "stock": 0,
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "image": "img/preview/08-gem-vol7-psyduck.webp",
+      "description": "Gem Vol.7 Booster Box (Psyduck-Motiv)",
+      "deliveryTime": "folgt"
     }
   ]
 }
