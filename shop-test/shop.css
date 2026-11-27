@@ -125,6 +125,9 @@ a{color:var(--cyan)}
 .badge.pre{background:#1e1b4b;color:#c7d2fe}
 .badge.sale{top:.6rem;right:.6rem;left:auto;background:#4a044e;color:#f5d0fe}
 .badge.preview{background:#3b2a12;color:#fbbf24}
+.lang-badge{display:inline-flex;align-items:center;margin:0 0 .55rem;padding:.22rem .55rem;border-radius:999px;background:#1c1630;border:1px solid rgba(167,139,250,.45);color:#e9d5ff;font-size:.78rem;font-weight:750;letter-spacing:.01em;width:fit-content;max-width:100%}
+.lang-badge.pending{border-color:rgba(251,191,36,.45);color:#fde68a;background:#2a2412}
+.detail .lang-badge{margin:.15rem 0 .85rem;font-size:.86rem}
 .price.pending,.detail-price.pending{color:var(--muted);font-weight:750;letter-spacing:0}
 .stock-line .dot.wait{background:#f59e0b;color:#f59e0b}
 .ex{position:absolute;bottom:.55rem;left:.55rem;max-width:calc(100% - 1.1rem);background:rgba(0,0,0,.7);color:#fff;font-size:.68rem;font-weight:700;padding:.2rem .45rem;border-radius:8px;line-height:1.25}

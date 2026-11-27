@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27",
+  "updated": "2026-11-28",
   "currency": "EUR",
   "taxNote": "§ 19 UStG: Kein Ausweis der Umsatzsteuer",
   "shippingNote": "Im Test: Versandkosten und Lieferzeiten folgen. Kein echter Versand.",
@@ -11,7 +11,7 @@
   "products": [
     {
       "id": "ord-espeon-umbreon-set",
-      "name": "30th Celebration Espeon ex & Umbreon ex Set (1 Box)",
+      "name": "30th Celebration Kollektion Psiana-ex & Nachtara-ex",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -21,13 +21,14 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/01-espeon-umbreon-set.webp",
-      "description": "30th Celebration Espeon ex & Umbreon ex Set (1 Box)",
+      "description": "30th Celebration Kollektion Psiana-ex & Nachtara-ex",
       "deliveryTime": "folgt"
     },
     {
       "id": "ord-espeon-umbreon-luxury-cn",
-      "name": "30th Celebration Espeon & Umbreon Luxury Card Set (vereinfachtes Chinesisch)",
+      "name": "30th Celebration Luxury-Kartenset Psiana",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -37,14 +38,14 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/02-espeon-umbreon-luxury-cn.webp",
-      "description": "30th Celebration Espeon & Umbreon Luxury Card Set (vereinfachtes Chinesisch)",
-      "deliveryTime": "folgt",
-      "language": "cn"
+      "description": "30th Celebration Luxury-Kartenset Psiana",
+      "deliveryTime": "folgt"
     },
     {
       "id": "ord-mewtwo-dragonite-combo",
-      "name": "Happy Combo Set Mewtwo ex & Dragonite ex – Trainer Starter Box (vereinfachtes Chinesisch)",
+      "name": "Happy-Combo-Set Mewtu-ex & Dragoran-ex – Trainer-Starterbox",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -54,14 +55,14 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/03-mewtwo-dragonite-combo.webp",
-      "description": "Happy Combo Set Mewtwo ex & Dragonite ex – Trainer Starter Box (vereinfachtes Chinesisch)",
-      "deliveryTime": "folgt",
-      "language": "cn"
+      "description": "Happy-Combo-Set Mewtu-ex & Dragoran-ex – Trainer-Starterbox",
+      "deliveryTime": "folgt"
     },
     {
       "id": "ord-vunion-connecting-box",
-      "name": "V-Union Connecting Box – 3er-Set (vereinfachtes Chinesisch)",
+      "name": "V-Union Connecting Box – 3er-Set",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -71,14 +72,14 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/04-vunion-connecting-box.webp",
-      "description": "V-Union Connecting Box – 3er-Set (vereinfachtes Chinesisch)",
-      "deliveryTime": "folgt",
-      "language": "cn"
+      "description": "V-Union Connecting Box – 3er-Set",
+      "deliveryTime": "folgt"
     },
     {
       "id": "ord-greninja-sylveon-display",
-      "name": "30th Anniversary Celebration Greninja & Sylveon Display Set",
+      "name": "30th Celebration Display-Set Feelinara",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -88,13 +89,14 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/05-greninja-sylveon-display.webp",
-      "description": "30th Anniversary Celebration Greninja & Sylveon Display Set",
+      "description": "30th Celebration Display-Set Feelinara",
       "deliveryTime": "folgt"
     },
     {
       "id": "ord-espeon-umbreon-luxury-cn-v2",
-      "name": "30th Anniversary Espeon & Umbreon Luxury Card Set (CN), Variante 2",
+      "name": "30th Celebration Luxury-Kartenset Nachtara, Variante 2",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -104,14 +106,14 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/06-espeon-umbreon-luxury-cn-v2.webp",
-      "description": "30th Anniversary Espeon & Umbreon Luxury Card Set (CN), Variante 2",
-      "deliveryTime": "folgt",
-      "language": "cn"
+      "description": "30th Celebration Luxury-Kartenset Nachtara, Variante 2",
+      "deliveryTime": "folgt"
     },
     {
       "id": "ord-greninja-sylveon-display-cn-v2",
-      "name": "30th Celebration Greninja & Sylveon Display Set (vereinfachtes Chinesisch), Variante 2",
+      "name": "30th Celebration Display-Set Quajutsu, Variante 2",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -121,14 +123,14 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/07-greninja-sylveon-display-cn-v2.webp",
-      "description": "30th Celebration Greninja & Sylveon Display Set (vereinfachtes Chinesisch), Variante 2",
-      "deliveryTime": "folgt",
-      "language": "cn"
+      "description": "30th Celebration Display-Set Quajutsu, Variante 2",
+      "deliveryTime": "folgt"
     },
     {
       "id": "ord-gem-vol7-psyduck",
-      "name": "Gem Vol.7 Booster Box (Psyduck-Motiv)",
+      "name": "Gem Vol.7 Booster Box (Enton-Motiv)",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -138,8 +140,9 @@
       "tags": [
         "vorschau"
       ],
+      "language": "cn",
       "image": "img/preview/08-gem-vol7-psyduck.webp",
-      "description": "Gem Vol.7 Booster Box (Psyduck-Motiv)",
+      "description": "Gem Vol.7 Booster Box (Enton-Motiv)",
       "deliveryTime": "folgt"
     }
   ]

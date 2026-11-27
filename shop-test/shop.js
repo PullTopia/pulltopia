@@ -115,6 +115,14 @@
 
   const hasPrice = (p) => Number.isInteger(p.priceCents) && p.priceCents > 0;
 
+  const languageBadge = (p) => {
+    if (!p) return "";
+    if (p.language === "cn") return `<span class="lang-badge">Sprache: Chinesisch (vereinfacht)</span>`;
+    if (p.language === "pending") return `<span class="lang-badge pending">Sprache: wird geprüft</span>`;
+    if (LANGS[p.language]) return `<span class="lang-badge">Sprache: ${LANGS[p.language]}</span>`;
+    return "";
+  };
+
   const badge = (p) => {
     if (p.status === "preview") return `<span class="badge preview">Vorschau</span>`;
     if (p.status === "sold_out") return `<span class="badge out">Ausverkauft</span>`;
@@ -264,11 +272,11 @@
         <img src="${p.image}" alt="">
         ${badge(p)}
         ${sale ? `<span class="badge sale">Sale</span>` : ""}
-        <span class="ex">${p.status === "preview" ? "Vorschau – bestellt, noch nicht da" : "Beispielprodukt"}</span>
       </a>
       <div class="body">
-        <p class="meta">${CATS[p.category] || p.category}${LANGS[p.language] ? ` · ${LANGS[p.language]}` : ""}${p.status === "preview" ? " · Vorschau – bestellt, noch nicht da" : ""}</p>
+        <p class="meta">${CATS[p.category] || p.category}</p>
         <h2><a href="#produkt/${encodeURIComponent(p.id)}">${p.name}</a></h2>
+        ${languageBadge(p)}
         ${priceBlock(p)}
         ${stockLine(p)}
         <div class="actions">
@@ -325,13 +333,13 @@
           <img src="${escapeHtml(p.image)}" alt="${alt}">
           ${badge(p)}
           ${sale ? `<span class="badge sale">Sale</span>` : ""}
-          <span class="ex">${p.status === "preview" ? "Vorschau – bestellt, noch nicht da" : "Beispielprodukt"}</span>
           <button type="button" class="zoom-btn" data-zoom="${escapeHtml(p.image)}" data-zoom-alt="${alt}" aria-label="Bild vergrößern">${lupeIcon}</button>
         </div>
       </div>
       <div class="detail-copy">
-        <p class="meta">${escapeHtml(catLabel)}${LANGS[p.language] ? ` · ${escapeHtml(LANGS[p.language])}` : ""}${p.status === "preview" ? " · Vorschau – bestellt, noch nicht da" : " · Beispielprodukt"}</p>
+        <p class="meta">${escapeHtml(catLabel)}</p>
         <h1>${name}</h1>
+        ${languageBadge(p)}
         <p class="detail-price${hasPrice(p) ? "" : " pending"}">${hasPrice(p) ? `${sale ? `<s>${euro(p.compareAtCents)}</s>` : ""}${euro(p.priceCents)}` : "Preis folgt"}</p>
         <p class="detail-tax">${escapeHtml(catalog.taxNote)}${hasPrice(p) ? " · zzgl. Versandkosten" : ""}</p>
         ${stockLine(p)}
@@ -382,7 +390,7 @@
           <img src="${p.image}" alt="">
           <div>
             <strong>${p.name}</strong>
-            <div class="meta">${p.status === "preview" ? "Vorschau – bestellt, noch nicht da" : "Beispielprodukt"}${hasPrice(p) ? ` · ${euro(p.priceCents)}` : " · Preis folgt"}</div>
+            <div class="meta">${p.status === "preview" ? "Vorschau" : "Beispielprodukt"}${hasPrice(p) ? ` · ${euro(p.priceCents)}` : " · Preis folgt"}</div>
             <div class="qty">
               <button type="button" data-qty="${id}" data-d="-1" aria-label="Weniger">−</button>
               <span>${qty}</span>
