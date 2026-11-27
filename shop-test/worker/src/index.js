@@ -20,8 +20,8 @@ function allowedOrigins(env) {
 function pickOrigin(req, env) {
   const origin = req.headers.get("Origin") || "";
   const allow = allowedOrigins(env);
-  if (allow.includes(origin)) return origin;
-  return allow[0] || "";
+  if (origin && allow.includes(origin)) return origin;
+  return "";
 }
 
 function corsHeaders(origin) {
@@ -204,42 +204,41 @@ export default {
     }
     const url = new URL(req.url);
 
-    if (req.method === "GET" && url.pathname === "/health") {
-      return json(200, { ok: true, mode: env.CHECKOUT_MODE || "mock" }, origin);
+    if (req.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
+      const hasKey = Boolean(String(env.STRIPE_SECRET_KEY || ""));
+      return json(200, { ok: true, mode: hasKey ? "stripe_test" : "test", stripe: hasKey }, origin);
     }
 
-    if (req.method === "GET" && url.pathname === "/mock-checkout") {
-      const payload = url.searchParams.get("data") || "[]";
-      let lines = [];
-      try {
-        lines = JSON.parse(payload);
-      } catch {
-        lines = [];
-      }
-      return new Response(mockPage(Array.isArray(lines) ? lines : [], ""), {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-      });
-    }
-
-    if (req.method === "POST" && url.pathname === "/create-checkout") {
+    if (req.method === "POST" && (url.pathname === "/checkout" || url.pathname === "/create-checkout")) {
       try {
         const input = await req.json();
         const catalog = await loadCatalog(env);
         const lines = validateItems(catalog, input.items);
+        const totalCents = lines.reduce((s, l) => s + l.unit_amount * l.quantity, 0);
+        const key = String(env.STRIPE_SECRET_KEY || "");
         const fallbackSuccess = "https://pulltopia.github.io/pulltopia/shop-test/#shop";
         const successUrl = safeReturnUrl(input.successPath, fallbackSuccess);
         const cancelUrl = safeReturnUrl(input.cancelPath, fallbackSuccess);
-        const mode = String(env.CHECKOUT_MODE || "mock");
-        const useStripe = mode === "stripe_test" && env.STRIPE_SECRET_KEY;
 
-        if (useStripe) {
-          const checkoutUrl = await createStripeSession(env, lines, successUrl, cancelUrl);
-          return json(200, { url: checkoutUrl, mode: "stripe_test" }, origin);
+        // Ohne Schlüssel niemals eine Zahlung oder eine Schein-Zahlung auslösen.
+        if (!key) {
+          return json(200, {
+            mode: "test",
+            message: "Kasse im Testmodus",
+            detail: "Es wird keine Zahlung ausgeführt. Stripe ist noch nicht verbunden.",
+            taxNote: catalog.taxNote || "§ 19 UStG: Kein Ausweis der Umsatzsteuer",
+            shippingNote: catalog.shippingNote || "",
+            lines,
+            totalCents,
+          }, origin);
         }
 
-        const mockUrl = new URL("/mock-checkout", url.origin);
-        mockUrl.searchParams.set("data", JSON.stringify(lines));
-        return json(200, { url: mockUrl.toString(), mode: "mock" }, origin);
+        if (key.startsWith("sk_live")) {
+          return json(400, { error: "Live-Schlüssel sind hier nicht erlaubt." }, origin);
+        }
+
+        const checkoutUrl = await createStripeSession(env, lines, successUrl, cancelUrl);
+        return json(200, { url: checkoutUrl, mode: "stripe_test" }, origin);
       } catch (err) {
         return json(400, { error: err && err.message ? err.message : "Fehler" }, origin);
       }

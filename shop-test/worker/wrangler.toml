@@ -1,7 +1,9 @@
 name = "pulltopia-shop-checkout"
 main = "src/index.js"
 compatibility_date = "2026-11-27"
+workers_dev = true
 
 [vars]
-CHECKOUT_MODE = "mock"
-ALLOWED_ORIGINS = "https://pulltopia.github.io,http://127.0.0.1:4173,http://localhost:4173"
+CHECKOUT_MODE = "test"
+ALLOWED_ORIGINS = "https://pulltopia.github.io"
+CATALOG_URL = "https://pulltopia.github.io/pulltopia/shop-test/products.json"

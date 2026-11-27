@@ -1,5 +1,4 @@
-/* Öffentliche Checkout-Einstellungen. Keine Geheimnisse hier.
-   checkoutUrl bleibt leer, bis der kostenlose Worker live ist. */
+/* Öffentliche Checkout-Einstellungen. Keine Geheimnisse hier. */
 window.PULLTOPIA_SHOP_CONFIG = {
-  checkoutUrl: ""
+  checkoutUrl: "https://pulltopia-shop-checkout.pulltopia.workers.dev"
 };

@@ -1,17 +1,23 @@
 # PullTopia Shop-Checkout (Test)
 
-Kostenlose Cloudflare-Worker-Funktion für Stripe Checkout im **Testmodus**.
+Kostenlose Cloudflare-Worker-Funktion unter:
 
+https://pulltopia-shop-checkout.pulltopia.workers.dev
+
+- Ohne gesetzten Schlüssel bleibt die Kasse im Testmodus. `POST /checkout` gibt `Kasse im Testmodus` zurück und führt keine Zahlung aus.
+- Preise kommen ausschließlich aus `products.json` (live über `CATALOG_URL`) bzw. der Kopie `catalog.json`, nie aus dem Browser.
+- CORS nur für `https://pulltopia.github.io`.
 - Es dürfen nur `sk_test_…`-Schlüssel verwendet werden, nie `sk_live_`.
-- Geheimnisse nur in `.dev.vars` oder als Worker-Secret, niemals im Frontend oder ins Repository.
-- Preise kommen ausschließlich aus `products.json` (bzw. der Kopie `catalog.json`), nie aus dem Browser.
-- Standard ist `CHECKOUT_MODE=mock` (keine echte Stripe-Sitzung).
+- Geheimnisse nur mit `wrangler secret` (oder lokal in `.dev.vars`), niemals im Frontend oder ins Repository.
+
+Stripe-Testschlüssel später setzen, in diesem Ordner:
+
+```bash
+npx wrangler secret put STRIPE_SECRET_KEY
+```
 
 Lokal:
 
 1. `cp .dev.vars.example .dev.vars`
-2. Optional einen Stripe-Testschlüssel eintragen und `CHECKOUT_MODE=stripe_test` setzen.
-3. `npm install` und `npm run dev`
-4. Shop-Testseite unter `http://127.0.0.1:4173/shop-test/` öffnen.
-
-Ohne Cloudflare-Konto bleibt die öffentliche Testseite auf „Kasse im Testmodus“.
+2. `npm install` und `npm run dev`
+3. Shop-Testseite unter `http://127.0.0.1:4173/shop-test/` öffnen (lokal hat der öffentliche Worker kein CORS für localhost).

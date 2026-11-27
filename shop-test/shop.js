@@ -231,20 +231,45 @@
     }
     bodyEl.innerHTML = `<p class="note">Verbinde die Test-Kasse …</p>`;
     try {
-      const res = await fetch(`${url}/create-checkout`, {
+      const res = await fetch(`${url}/checkout`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ items, successPath: location.origin + location.pathname + "#shop", cancelPath: location.origin + location.pathname + "#shop" }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) throw new Error(data.error || "Kasse nicht erreichbar");
-      location.href = data.url;
+      if (!res.ok) throw new Error(data.error || "Kasse nicht erreichbar");
+      if (data.mode === "test" || data.message === "Kasse im Testmodus") {
+        bodyEl.innerHTML = renderTestCheckout(data);
+        return;
+      }
+      if (data.url) {
+        location.href = data.url;
+        return;
+      }
+      throw new Error(data.error || "Kasse nicht erreichbar");
     } catch (err) {
       bodyEl.innerHTML = `<span class="mode-tag">Kasse im Testmodus</span>
-        <p>Die Zahlungsfunktion ist noch nicht mit einem Worker verbunden oder der lokale Testserver läuft nicht.</p>
+        <p>Die Kasse konnte gerade nicht erreicht werden. Es wurde keine Zahlung ausgelöst.</p>
         <p class="note">${err && err.message ? err.message : ""}</p>
-        ${renderLocalCheckout(items)}`;
+        <button type="button" class="btn ghost" data-close="checkout">Schließen</button>`;
     }
+  }
+
+  function renderTestCheckout(data) {
+    const lines = Array.isArray(data.lines) ? data.lines : [];
+    const rows = lines
+      .map((l) => `<li>${l.quantity} × ${l.name} — ${euro(l.unit_amount * l.quantity)}</li>`)
+      .join("");
+    const sum = Number.isInteger(data.totalCents)
+      ? data.totalCents
+      : lines.reduce((s, l) => s + l.unit_amount * l.quantity, 0);
+    return `<span class="mode-tag">${data.message || "Kasse im Testmodus"}</span>
+      <p>${data.detail || "Es wird <strong>keine Zahlung</strong> ausgeführt."}</p>
+      <ul>${rows}</ul>
+      <div class="sub"><span>Summe</span><span>${euro(sum)}</span></div>
+      <p class="note">${data.taxNote || catalog.taxNote}</p>
+      <p class="note">${data.shippingNote || catalog.shippingNote || ""}</p>
+      <button type="button" class="btn ghost" data-close="checkout">Schließen</button>`;
   }
 
   function renderLocalCheckout(items) {
@@ -258,7 +283,7 @@
       })
       .join("");
     return `<span class="mode-tag">Kasse im Testmodus</span>
-      <p>Es wird <strong>keine Zahlung</strong> ausgeführt. Die Stripe-Kasse wird angebunden, sobald ein kostenloses Worker-Konto und ein Stripe-Testschlüssel vorliegen.</p>
+      <p>Es wird <strong>keine Zahlung</strong> ausgeführt. Stripe ist noch nicht verbunden.</p>
       <ul>${rows}</ul>
       <div class="sub"><span>Summe</span><span>${euro(sum)}</span></div>
       <p class="note">${catalog.taxNote}</p>
