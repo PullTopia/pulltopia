@@ -1,9 +1,18 @@
-@font-face{font-family:Inter;src:url("../assets/fonts/inter-var.woff2") format("woff2");font-weight:100 900;font-display:swap;}
-:root{--bg:#0a0a10;--text:#e8eefc;--muted:#9aa6bd;--line:#2a2438;--accent:#c084fc;}
+@font-face{
+  font-family:Inter;
+  src:url("fonts/InterVariable.woff2") format("woff2");
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+:root{
+  --bg:#0a0a10;--text:#e8eefc;--muted:#9aa6bd;--line:#2a2438;--accent:#c084fc;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,sans-serif;}
-.legal{max-width:40rem;margin:0 auto;padding:2rem 1.25rem 4rem;}
-.back a{color:var(--accent);text-decoration:none}
-h1{font-size:1.6rem}
-.warn{background:#3b1020;border:1px solid #f472b6;color:#fce7f3;padding:.85rem 1rem;border-radius:.7rem;font-weight:600;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased;}
+.legal{max-width:40rem;margin:0 auto;padding:2.25rem 1.25rem 4rem;}
+.back a{color:var(--accent);text-decoration:none;font-weight:500}
+h1{font-size:1.75rem;font-weight:700;letter-spacing:-0.02em;line-height:1.2;margin:1.2rem 0 1rem;text-transform:none}
+.warn{background:#3b1020;border:1px solid #f472b6;color:#fce7f3;padding:.85rem 1rem;border-radius:.7rem;font-weight:500;}
 a{color:#67e8f9}
