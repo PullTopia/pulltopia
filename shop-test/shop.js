@@ -14,13 +14,18 @@
   }
 
   let shopScrollY = 0;
+  let productEntryFromShop = false;
+  let ignoringPop = false;
+  let scrollPinTimers = [];
 
   function scrollWindow(y) {
     const top = Math.max(0, Number(y) || 0);
+    const html = document.documentElement;
+    const body = document.body;
+    if (html) html.scrollTop = top;
+    if (body) body.scrollTop = top;
     try { window.scrollTo({ top, left: 0, behavior: "instant" }); } catch { /* ignore */ }
     window.scrollTo(0, top);
-    if (document.documentElement) document.documentElement.scrollTop = top;
-    if (document.body) document.body.scrollTop = top;
   }
 
   function shopGridVisible() {
@@ -30,24 +35,82 @@
   }
 
   function rememberShopScroll() {
-    if (shopGridVisible()) shopScrollY = window.scrollY || window.pageYOffset || 0;
+    if (shopGridVisible()) shopScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+  }
+
+  function clearScrollPins() {
+    scrollPinTimers.forEach((id) => clearTimeout(id));
+    scrollPinTimers = [];
+  }
+
+  function pinScroll(y, extra = {}) {
+    const top = Math.max(0, Number(y) || 0);
+    clearScrollPins();
+    const run = () => scrollWindow(top);
+    run();
+    requestAnimationFrame(() => {
+      run();
+      requestAnimationFrame(run);
+    });
+    [50, 100, 200, 400].forEach((ms) => {
+      scrollPinTimers.push(window.setTimeout(run, ms));
+    });
+    if (extra.onImages) {
+      extra.onImages.forEach((img) => {
+        if (img && !img.complete) img.addEventListener("load", run, { once: true });
+      });
+    }
+    if (extra.onAnimEl) {
+      extra.onAnimEl.addEventListener("animationend", run, { once: true });
+    }
   }
 
   function afterViewSwap(mode, productId) {
     if (mode === "shop" && productId) {
-      scrollWindow(0);
-      requestAnimationFrame(() => {
-        scrollWindow(0);
-        requestAnimationFrame(() => scrollWindow(0));
+      const view = $("detail-view");
+      pinScroll(0, {
+        onImages: view ? [...view.querySelectorAll("img")] : [],
+        onAnimEl: view,
       });
     } else if (mode === "shop") {
-      const y = shopScrollY;
-      scrollWindow(y);
-      requestAnimationFrame(() => {
-        scrollWindow(y);
-        requestAnimationFrame(() => scrollWindow(y));
-      });
+      pinScroll(shopScrollY);
     }
+  }
+
+  function navUrl(mode, productId) {
+    if (productId) return `#produkt/${encodeURIComponent(productId)}`;
+    return mode === "discord" ? "#discord" : "#shop";
+  }
+
+  function navState(mode, productId) {
+    if (productId) return { view: "product", id: productId };
+    return { view: mode === "discord" ? "discord" : "shop" };
+  }
+
+  function stateFromHash() {
+    const { mode, productId } = modeFromHash();
+    return navState(mode, productId);
+  }
+
+  function statesEqual(a, b) {
+    if (!a || !b) return false;
+    return a.view === b.view && (a.id || null) === (b.id || null);
+  }
+
+  function withNavLock(fn) {
+    ignoringPop = true;
+    try { fn(); } finally {
+      requestAnimationFrame(() => { ignoringPop = false; });
+    }
+  }
+
+  function commitNav(mode, productId, replace) {
+    const state = navState(mode, productId);
+    const url = navUrl(mode, productId);
+    withNavLock(() => {
+      if (replace) history.replaceState(state, "", url);
+      else history.pushState(state, "", url);
+    });
   }
 
   function markIntroSeen() {
@@ -450,6 +513,9 @@
         view.classList.add("is-in");
       });
     });
+    view.querySelectorAll("img").forEach((img) => {
+      if (!img.complete) img.addEventListener("load", () => scrollWindow(0), { once: true });
+    });
   }
 
   function renderCart() {
@@ -603,10 +669,6 @@
     return { mode: stored === "discord" ? "discord" : "shop", productId: null };
   }
 
-  function setHash(mode, productId) {
-    const next = productId ? `#produkt/${encodeURIComponent(productId)}` : mode === "discord" ? "#discord" : "#shop";
-    if (location.hash !== next) history.replaceState(null, "", next);
-  }
 
   function ensureIframe() {
     if (iframeLoaded) return;
@@ -616,9 +678,7 @@
   }
 
   function applyMode(mode, productId, animate) {
-    if (mode === "shop" && productId) rememberShopScroll();
     localStorage.setItem(MODE_KEY, mode);
-    setHash(mode, productId);
     $("tab-shop").setAttribute("aria-selected", String(mode === "shop"));
     $("tab-discord").setAttribute("aria-selected", String(mode === "discord"));
     const swap = () => {
@@ -671,7 +731,45 @@
   }
 
   function setMode(mode, opts = {}) {
-    applyMode(mode, opts.productId || null, opts.animate !== false);
+    const productId = opts.productId || null;
+    const animate = opts.animate !== false;
+    const fromPop = !!opts.fromPop;
+
+    if (!fromPop) {
+      const cur = history.state || {};
+      if (mode === "shop" && !productId) {
+        if (cur.view === "product" && productEntryFromShop) {
+          history.back();
+          return;
+        }
+        commitNav(mode, null, cur.view !== "product");
+        productEntryFromShop = false;
+      } else if (productId) {
+        if (shopGridVisible() || cur.view === "shop" || !cur.view) {
+          rememberShopScroll();
+          commitNav(mode, productId, false);
+          productEntryFromShop = true;
+        } else if (cur.view === "product" && cur.id !== productId) {
+          commitNav(mode, productId, false);
+        } else {
+          rememberShopScroll();
+          commitNav(mode, productId, true);
+        }
+      } else {
+        commitNav(mode, productId, true);
+        productEntryFromShop = false;
+      }
+    }
+
+    applyMode(mode, productId, animate);
+  }
+
+  function applyState(state) {
+    const st = state && state.view ? state : stateFromHash();
+    if (st.view === "shop") productEntryFromShop = false;
+    else if (st.view === "product") productEntryFromShop = true;
+    if (st.view === "discord") setMode("discord", { animate: false, fromPop: true });
+    else setMode("shop", { productId: st.id || null, animate: false, fromPop: true });
   }
 
 
@@ -1072,9 +1170,22 @@
       filter.sort = $("sort").value;
       renderGrid();
     });
+    window.addEventListener("popstate", (e) => {
+      if (ignoringPop) return;
+      applyState(e.state);
+    });
     window.addEventListener("hashchange", () => {
-      const { mode, productId } = modeFromHash();
-      applyMode(mode, productId, false);
+      if (ignoringPop) return;
+      const parsed = stateFromHash();
+      if (statesEqual(history.state, parsed)) return;
+      withNavLock(() => history.replaceState(parsed, "", navUrl(parsed.view === "discord" ? "discord" : "shop", parsed.id || null)));
+      applyState(parsed);
+    });
+    window.addEventListener("pageshow", (e) => {
+      const st = history.state || stateFromHash();
+      if (st.view === "product") scrollWindow(0);
+      else if (st.view === "shop") scrollWindow(shopScrollY);
+      if (e.persisted) applyState(st);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -1116,6 +1227,9 @@
     renderGrid();
     setupShowcase();
     const { mode, productId } = modeFromHash();
+    const landing = navState(mode, productId);
+    withNavLock(() => history.replaceState(landing, "", navUrl(mode, productId)));
+    productEntryFromShop = false;
     applyMode(mode, productId, false);
     if (introCtl && introCtl.notifyLoaded) introCtl.notifyLoaded();
   }

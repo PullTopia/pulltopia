@@ -181,8 +181,7 @@ a{color:var(--cyan)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
 .btn.full{width:100%}
 
-.detail-view{max-width:1080px;margin:0 auto;padding:1.35rem 1.2rem 3.2rem;overflow-x:hidden}
-body.is-detail{overflow-x:hidden}
+.detail-view{max-width:1080px;margin:0 auto;padding:1.35rem 1.2rem 3.2rem;overflow-x:hidden;overflow-x:clip}
 .crumbs{
   display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .45rem;
   font-size:.82rem;color:var(--muted);margin:0 0 1rem;font-weight:var(--fw-medium);
