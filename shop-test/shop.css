@@ -147,7 +147,27 @@ a{color:var(--cyan)}
 .stock-line .dot.wait{background:#f59e0b;color:#f59e0b}
 .ex{position:absolute;bottom:.55rem;left:.55rem;max-width:calc(100% - 1.1rem);background:rgba(0,0,0,.7);color:#fff;font-size:.68rem;font-weight:700;padding:.2rem .45rem;border-radius:8px;line-height:1.25}
 .card .body{padding:1.05rem 1rem 1.15rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
-.card h2{font-family:var(--font);font-size:1.05rem;font-weight:var(--fw-semibold);letter-spacing:var(--ls-tight);margin:0;line-height:1.35;text-transform:none;font-variant:normal}
+.card h2{font-family:var(--font);font-size:1.05rem;font-weight:600;letter-spacing:var(--ls-tight);margin:0;line-height:1.35;text-transform:none;font-variant:normal}
+.card h2 a{
+  color:#f2f2f7;font-weight:600;text-decoration:none;
+  border-radius:4px;
+  transition:color .18s ease, text-shadow .18s ease, filter .18s ease;
+}
+.card h2 a:hover{
+  background-image:linear-gradient(90deg,var(--purple),var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 16px rgba(168,85,247,.28);
+}
+.card h2 a:focus{outline:2px solid var(--cyan);outline-offset:3px}
+.card h2 a:focus:not(:focus-visible){outline:none}
+.card h2 a:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:3px;
+  background-image:linear-gradient(90deg,var(--purple),var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 16px rgba(168,85,247,.28);
+}
 .meta{color:var(--muted);font-size:.8rem;font-weight:var(--fw-regular)}
 .price{margin-top:.45rem;font-weight:var(--fw-bold);font-size:1.12rem;letter-spacing:var(--ls-tight);font-variant-numeric:tabular-nums}
 .price s{color:var(--muted);font-weight:var(--fw-medium);margin-right:.35rem}
