@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-28T14:00:01.545Z",
+  "timezone": "Europe/Berlin",
+  "countingSince": "2026-11-12T00:22:54.538Z",
+  "countingSinceLabel": "12.11.2026, 01:22 Uhr",
+  "metrics": {
+    "dropsDetected": 2228,
+    "restocksDetected": 218,
+    "backdropsDetected": 362,
+    "premiumMedianSec": 5.5,
+    "premiumMedianN": 2734,
+    "freeDelayMin": 15,
+    "freeMedianMin": 15.1,
+    "freeMedianN": 2730,
+    "freeEarly": 0,
+    "shopsLive": 153,
+    "signalsLive": 35,
+    "shopsByCountry": {
+      "DE": 118,
+      "AT": 11,
+      "CH": 8,
+      "NL": 8,
+      "BE": 7,
+      "FR": 1
+    },
+    "shopsProbe": 1,
+    "newsSourcesEnabled": 45,
+    "newsPublished": 245
+  }
+}
