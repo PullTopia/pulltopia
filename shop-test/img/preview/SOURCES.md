@@ -11,12 +11,12 @@ Alle acht Artikel haben ein scharfes Produktbild aus einer Händler- oder offizi
 - Bild: https://image.pokemon.com.cn/wp-content/uploads/2026/09/20260826103735588.png
 - Anmerkung: Offizielles Produktfoto von Pokémon China (收藏展示礼盒 太阳伊布ex & 月亮伊布ex), 6720×4480.
 
-## 2. 30th Celebration Luxury-Kartenset Psiana
+## 2. 2026 Mitte-Herbst-Geschenkbox
 
-- Datei: `02-espeon-umbreon-luxury-cn.webp`
-- Quelle (Seite): https://www.pokemon.cn/tcg/product/21608.html
-- Bild: https://image.pokemon.com.cn/wp-content/uploads/2026/09/20260826103800606.png
-- Anmerkung: Offizielles Produktfoto von Pokémon China (豪华卡组套装 太阳伊布), 6720×4480.
+- Datei: `mid-autumn-gift-2026.webp`
+- Quelle (Seite): https://www.pokemon.cn/tcg/product/23197.html (宝可梦集换式卡牌游戏 朱&紫 2026中秋礼盒)
+- Bild: https://image.pokemon.com.cn/wp-content/uploads/2026/07/20260727134206188.png
+- Anmerkung: Offizielles Produktfoto von Pokémon China (800×606), auf die gleiche dunkle 800×1000-Karte gesetzt wie die übrigen Vorschau-Artikel. Entspricht der von Erdil gelieferten Bestellansicht (navy Box mit Vollmond, Nachtara, Pikachu, Evoli, Piepi und Jirachi). Schärfer als ein Zuschnitt aus dem Tabellen-Screenshot. Das Luxury-Kartenset Psiana (nicht lieferbar) wurde durch diesen Artikel ersetzt.
 
 ## 3. Happy-Combo-Set Mewtu-ex & Dragoran-ex – Trainer-Starterbox
 

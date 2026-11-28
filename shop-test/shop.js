@@ -588,6 +588,281 @@
     applyMode(mode, opts.productId || null, opts.animate !== false);
   }
 
+
+  function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function setupShowcase() {
+    const products = (catalog.products || []).slice();
+    setupFeat(products);
+    setupTurn(products);
+    setupSoonCta();
+    setupNewsletter();
+  }
+
+  function setupSoonCta() {
+    const cta = $("soon-cta");
+    if (!cta) return;
+    cta.addEventListener("click", () => {
+      const target = $("katalog");
+      if (!target) return;
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      const q = $("q");
+      if (q) q.focus({ preventScroll: true });
+    });
+  }
+
+  function setupNewsletter() {
+    const form = $("news-form");
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const note = $("news-note");
+      if (note) {
+        note.hidden = false;
+        note.setAttribute("role", "status");
+      }
+      const email = $("news-email");
+      if (email) email.value = "";
+      return false;
+    });
+  }
+
+  function setupFeat(products) {
+    const track = $("feat-track");
+    const dots = $("feat-dots");
+    const viewport = $("feat-viewport");
+    if (!track || !dots || !viewport || !products.length) return;
+    track.innerHTML = products.map((p) => {
+      const href = `#produkt/${encodeURIComponent(p.id)}`;
+      const price = hasPrice(p) ? `<p class="price">${euro(p.priceCents)}</p>` : `<p class="price pending">Preis folgt</p>`;
+      return `<article class="feat-card" data-feat-id="${escapeHtml(p.id)}">
+        <a href="${href}">
+          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">
+          <h2>${escapeHtml(p.name)}</h2>
+          ${languageBadge(p)}
+          ${price}
+        </a>
+      </article>`;
+    }).join("");
+    dots.innerHTML = products.map((p, idx) =>
+      `<button type="button" class="feat-dot" data-feat-dot="${idx}" aria-label="Artikel ${idx + 1} von ${products.length}: ${escapeHtml(p.name)}"></button>`
+    ).join("");
+
+    const cards = Array.from(track.children);
+    const dotEls = Array.from(dots.children);
+    let index = 0;
+    let dragging = false;
+    let startX = 0;
+    let lastX = 0;
+    let startT = 0;
+    let moved = false;
+
+    const announce = () => {
+      const status = $("feat-status");
+      const p = products[index];
+      if (status && p) status.textContent = `Artikel ${index + 1} von ${products.length}: ${p.name}`;
+    };
+
+    const layout = (animate) => {
+      cards.forEach((card, i) => {
+        card.classList.toggle("is-active", i === index);
+        card.setAttribute("aria-hidden", i === index ? "false" : "true");
+      });
+      dotEls.forEach((d, i) => d.setAttribute("aria-current", i === index ? "true" : "false"));
+      const card = cards[index];
+      if (!card) return;
+      track.classList.toggle("is-animating", !!animate && !prefersReducedMotion());
+      const vp = viewport.getBoundingClientRect();
+      const style = getComputedStyle(track);
+      const matrix = style.transform;
+      let current = 0;
+      if (matrix && matrix !== "none") {
+        const m = matrix.match(/matrix\(([^)]+)\)/);
+        if (m) current = parseFloat(m[1].split(",")[4]);
+        else {
+          const t = matrix.match(/translateX\(([-0-9.]+)px\)/);
+          if (t) current = parseFloat(t[1]);
+        }
+      }
+      const cr = card.getBoundingClientRect();
+      const next = current + (vp.left + vp.width / 2) - (cr.left + cr.width / 2);
+      track.style.transform = `translateX(${next}px)`;
+      announce();
+    };
+
+    const go = (i, animate = true) => {
+      const n = cards.length;
+      index = ((i % n) + n) % n;
+      layout(animate);
+    };
+
+    ["feat-prev","feat-next"].forEach((id) => {
+      const btn = $(id);
+      if (!btn) return;
+      btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      btn.addEventListener("click", () => go(id === "feat-prev" ? index - 1 : index + 1));
+    });
+    dots.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-feat-dot]");
+      if (btn) go(Number(btn.getAttribute("data-feat-dot")));
+    });
+    track.addEventListener("click", (e) => {
+      if (moved) {
+        e.preventDefault();
+        return;
+      }
+      const card = e.target.closest(".feat-card");
+      if (!card) return;
+      const i = cards.indexOf(card);
+      if (i >= 0 && i !== index) {
+        e.preventDefault();
+        go(i);
+      }
+    });
+
+    const onDown = (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = lastX = e.clientX;
+      startT = getTranslate(track);
+      track.classList.remove("is-animating");
+      viewport.setPointerCapture?.(e.pointerId);
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      lastX = e.clientX;
+      track.style.transform = `translateX(${startT + dx}px)`;
+    };
+    const onUp = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = lastX - startX;
+      if (dx > 50) go(index - 1);
+      else if (dx < -50) go(index + 1);
+      else go(index);
+    };
+    viewport.addEventListener("pointerdown", onDown);
+    viewport.addEventListener("pointermove", onMove);
+    viewport.addEventListener("pointerup", onUp);
+    viewport.addEventListener("pointercancel", onUp);
+
+    viewport.setAttribute("tabindex", "0");
+    viewport.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+      else if (e.key === "Home") { e.preventDefault(); go(0); }
+      else if (e.key === "End") { e.preventDefault(); go(cards.length - 1); }
+    });
+
+    const ro = new ResizeObserver(() => layout(false));
+    ro.observe(viewport);
+    requestAnimationFrame(() => layout(false));
+  }
+
+  function getTranslate(el) {
+    const matrix = getComputedStyle(el).transform;
+    if (!matrix || matrix === "none") return 0;
+    const m = matrix.match(/matrix\(([^)]+)\)/);
+    if (m) return parseFloat(m[1].split(",")[4]);
+    const t = matrix.match(/translateX\(([-0-9.]+)px\)/);
+    return t ? parseFloat(t[1]) : 0;
+  }
+
+  function setupTurn(products) {
+    const row = $("turn-row");
+    if (!row || !products.length) return;
+    row.innerHTML = products.map((p) => `
+      <figure class="turn-item">
+        <div class="turn-stage">
+          <div class="box3d" tabindex="0" data-box-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)} drehen. Ziehen oder Pfeiltasten.">
+            <div class="box3d-face front"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}"></div>
+            <div class="box3d-face back" aria-hidden="true"></div>
+            <div class="box3d-face left" aria-hidden="true"></div>
+            <div class="box3d-face right" aria-hidden="true"></div>
+            <div class="box3d-face top" aria-hidden="true"></div>
+            <div class="box3d-face bottom" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption><a href="#produkt/${encodeURIComponent(p.id)}">${escapeHtml(p.name)}</a></figcaption>
+      </figure>`).join("");
+
+    const boxes = Array.from(row.querySelectorAll(".box3d"));
+    boxes.forEach((box) => {
+      box._angle = 18 + Math.random() * 24;
+      box.style.setProperty("--ry", box._angle + "deg");
+    });
+
+    let dragging = null;
+    let lastX = 0;
+    const reduce = prefersReducedMotion();
+    let visible = true;
+
+    boxes.forEach((box) => {
+      box.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        dragging = box;
+        lastX = e.clientX;
+        box.classList.add("is-drag");
+        box.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      box.addEventListener("pointermove", (e) => {
+        if (dragging !== box) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        box._angle += dx * 0.55;
+        box.style.setProperty("--ry", box._angle + "deg");
+      });
+      const end = () => {
+        if (dragging !== box) return;
+        dragging = null;
+        box.classList.remove("is-drag");
+      };
+      box.addEventListener("pointerup", end);
+      box.addEventListener("pointercancel", end);
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); box._angle -= 22; box.style.setProperty("--ry", box._angle + "deg"); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); box._angle += 22; box.style.setProperty("--ry", box._angle + "deg"); }
+      });
+    });
+
+    const prev = $("turn-prev");
+    const next = $("turn-next");
+    if (prev) prev.addEventListener("click", () => row.scrollBy({ left: -220, behavior: reduce ? "auto" : "smooth" }));
+    if (next) next.addEventListener("click", () => row.scrollBy({ left: 220, behavior: reduce ? "auto" : "smooth" }));
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        visible = entries.some((en) => en.isIntersecting);
+      }, { threshold: 0.15 });
+      io.observe(row);
+    }
+
+    if (!reduce) {
+      let last = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(32, now - last);
+        last = now;
+        if (visible && document.visibilityState !== "hidden") {
+          boxes.forEach((box) => {
+            if (dragging === box || box.matches(":hover") || document.activeElement === box) return;
+            box._angle += dt * 0.012;
+            box.style.setProperty("--ry", box._angle + "deg");
+          });
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+
   function bind() {
     document.querySelectorAll("[data-mode]").forEach((el) => {
       el.addEventListener("click", (e) => {
@@ -737,6 +1012,7 @@
         "Testkasse abgebrochen – es wurde nichts abgebucht.";
     }
     renderGrid();
+    setupShowcase();
     const { mode, productId } = modeFromHash();
     applyMode(mode, productId, false);
   }

@@ -77,13 +77,94 @@ try{
       <p class="ey">PullTopia Shop · Test</p>
       <h1>Dein Shop.<br><span class="grad">Im Neon-Licht.</span></h1>
       <p class="lead">Vorschau auf bestellte Artikel, die noch nicht da sind. Es wird nichts wirklich verkauft.</p>
+    </div>
+
+    <section class="feat" id="feat" aria-roledescription="Karussell" aria-label="Produktvorschau">
+      <p class="feat-kicker">Produktvorschau</p>
+      <div class="feat-viewport" id="feat-viewport">
+        <button type="button" class="feat-nav prev" id="feat-prev" aria-label="Vorheriger Artikel"></button>
+        <div class="feat-track" id="feat-track"></div>
+        <button type="button" class="feat-nav next" id="feat-next" aria-label="Nächster Artikel"></button>
+      </div>
+      <div class="feat-dots" id="feat-dots"></div>
+      <p class="sr" id="feat-status" aria-live="polite"></p>
+    </section>
+
+    <section class="soon" id="bald" aria-labelledby="soon-title">
+      <div class="soon-inner">
+        <p class="soon-kicker">Bald im Shop</p>
+        <h2 id="soon-title">Aktuelle Angebote</h2>
+        <p class="soon-text">Angebote folgen, sobald der Verkauf startet. Hier gibt es noch keine laufenden Aktionen.</p>
+        <button type="button" class="soon-cta" id="soon-cta">Zur Übersicht</button>
+      </div>
+    </section>
+
+    <section class="turn" id="drehen" aria-labelledby="turn-title">
+      <header class="turn-head">
+        <h2 id="turn-title">Dreh sie um <span class="badge-360">360°</span></h2>
+        <p class="turn-note">Echte 360°-Fotos folgen, sobald die Ware da ist.</p>
+      </header>
+      <div class="turn-wrap">
+        <button type="button" class="turn-nav prev" id="turn-prev" aria-label="Vorherige Boxen in der Leiste"></button>
+        <div class="turn-row" id="turn-row"></div>
+        <button type="button" class="turn-nav next" id="turn-next" aria-label="Nächste Boxen in der Leiste"></button>
+      </div>
+    </section>
+
+    <section class="trust" aria-label="Hinweise zum Einkauf">
+      <ul class="trust-list">
+        <li>
+          <span class="trust-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h13.5V18H6.2A2.2 2.2 0 0 1 4 15.8V7.5Z"/><path d="M16.5 10.5H20l1.5 3V18h-5"/><circle cx="8" cy="18.5" r="1.6"/><circle cx="18" cy="18.5" r="1.6"/></svg>
+          </span>
+          <strong>Versand</strong>
+          <span>Bedingungen folgen</span>
+        </li>
+        <li>
+          <span class="trust-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m13 3-8 11h7l-1 7 8-11h-7l1-7Z"/></svg>
+          </span>
+          <strong>Schneller Versand</strong>
+          <span>Bedingungen folgen</span>
+        </li>
+        <li>
+          <span class="trust-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>
+          </span>
+          <strong>Sicher bezahlen</strong>
+          <span>Bedingungen folgen</span>
+        </li>
+        <li>
+          <span class="trust-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0-1.6-4.8"/><path d="M4 4v4h4"/></svg>
+          </span>
+          <strong>Rückgabe</strong>
+          <span>Bedingungen folgen</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="news" id="newsletter" aria-labelledby="news-title">
+      <div class="news-inner">
+        <h2 id="news-title">Bleib auf dem Laufenden</h2>
+        <p class="news-text">Sobald der Shop startet, erfährst du hier von neuen Artikeln und Terminen.</p>
+        <form class="news-form" id="news-form" action="" method="post" novalidate>
+          <label class="news-field">
+            <span class="sr">E-Mail-Adresse</span>
+            <input type="email" id="news-email" name="email" autocomplete="email" placeholder="E-Mail-Adresse" inputmode="email">
+          </label>
+          <button type="submit" class="news-btn" id="news-btn">Benachrichtigen</button>
+        </form>
+        <p class="news-note" id="news-note" hidden>Testseite – Newsletter startet später.</p>
+      </div>
+    </section>
+
+    <div id="katalog" class="katalog">
       <div class="cats" aria-label="Schnellwahl">
         <button type="button" class="chip" data-cat="all">Alle</button>
         <button type="button" class="chip" data-cat="pokemon">Pokémon</button>
         <button type="button" class="chip" data-cat="vorschau">Vorschau</button>
       </div>
-    </div>
-
     <div class="toolbar-wrap">
       <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filters">Filter &amp; Suche</button>
     <div class="toolbar" id="filters">
@@ -124,6 +205,7 @@ try{
     <p class="result" id="result-meta"></p>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>Keine Artikel passen zu dieser Auswahl.</p>
+    </div>
   </section>
 
   <section id="detail-view" class="view detail-view" hidden>
