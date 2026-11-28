@@ -2,7 +2,7 @@
 
 Nur für die Shop-Testseite. Vor einem echten Verkauf müssen diese Bilder durch eigene Produktfotos ersetzt werden.
 
-Alle acht Artikel haben ein scharfes Produktbild aus einer Händler- oder offiziellen Produktseite bekommen. Die Motivzuordnung folgt den Bestell-Screenshots.
+Die Vorschau-Artikel haben ein scharfes Produktbild aus einer Händler- oder offiziellen Produktseite bekommen. Die Motivzuordnung folgt den Bestell-Screenshots.
 
 ## 1. 30th Celebration Kollektion Psiana-ex & Nachtara-ex
 
@@ -25,12 +25,26 @@ Alle acht Artikel haben ein scharfes Produktbild aus einer Händler- oder offizi
 - Bild: https://ri-son.com/cdn/shop/files/66.png
 - Anmerkung: Händlerfoto der offiziellen Box (嗨皮组合 / CSVH5C), 1200×1200.
 
-## 4. V-Union Connecting Box – 3er-Set
+## 4a. V-Union Connecting Box Quajutsu
 
-- Datei: `04-vunion-connecting-box.webp`
+- Datei: `04-vunion-quajutsu.webp`
 - Quelle (Seite): https://matoys-global.com/product/pokemon-tcg-sword-shield-connected-quartet-triple-gift-box-greninja-mewtwo-zacian
-- Bild: https://matoys-global.com/wp-content/uploads/2026/07/ooo.png
-- Anmerkung: Händlerfoto des 3er-Sets (甲贺忍蛙 / 超梦 / 苍响), 1000×667. Scharf, aber als Querformat auf der 4:5-Karte kleiner wirkend.
+- Bild: https://matoys-global.com/wp-content/uploads/2026/07/企业微信截图_1785230907192.png
+- Anmerkung: Scharfes Händler-Studiofoto der einzelnen blauen Box (四方联结礼盒 甲贺忍蛙 V-UNION), 2560×1707. Das frühere 3er-Set-Bild wurde ersetzt, weil die Boxen einzeln verkauft werden.
+
+## 4b. V-Union Connecting Box Mewtu
+
+- Datei: `04-vunion-mewtu.webp`
+- Quelle (Seite): https://matoys-global.com/product/pokemon-tcg-sword-shield-connected-quartet-triple-gift-box-greninja-mewtwo-zacian
+- Bild: https://matoys-global.com/wp-content/uploads/2026/07/企业微信截图_1785230913108.png
+- Anmerkung: Scharfes Händler-Studiofoto der einzelnen lila Box (四方联结礼盒 超梦 V-UNION), 2560×1707.
+
+## 4c. V-Union Connecting Box Zacian
+
+- Datei: `04-vunion-zacian.webp`
+- Quelle (Seite): https://matoys-global.com/product/pokemon-tcg-sword-shield-connected-quartet-triple-gift-box-greninja-mewtwo-zacian
+- Bild: https://matoys-global.com/wp-content/uploads/2026/07/企业微信截图_17852309016787.png
+- Anmerkung: Scharfes Händler-Studiofoto der einzelnen weißen/silbernen Box (四方联结礼盒 苍响 V-UNION), 2560×1707.
 
 ## 5. 30th Celebration Display-Set Feelinara
 
@@ -60,4 +74,4 @@ Alle acht Artikel haben ein scharfes Produktbild aus einer Händler- oder offizi
 - Bild: https://static.wixstatic.com/media/c81386_39e1e4de77f64bb6b2c991ced23728ce~mv2.png
 - Anmerkung: Offizielle Pack-/Motivillustration (可达鸭, CBB7C) in hoher Auflösung (1972×3500). Scharfe 3D-Fotos der geschlossenen Booster Box waren nur in geringer Auflösung (~480 px) zu finden; deshalb dieses Motivbild statt der unscharfen Bestellminiatur.
 
-Sprache aller acht Artikel: Chinesisch (vereinfacht) – bei 1, 5 und 8 nicht im ursprünglichen Titel genannt, aber über Produktseiten (Pokémon China, PokeAri / CBB7C) bestätigt.
+Sprache aller Vorschau-Artikel: Chinesisch (vereinfacht) – bei 1, 5 und 8 nicht im ursprünglichen Titel genannt, aber über Produktseiten (Pokémon China, PokeAri / CBB7C) bestätigt.

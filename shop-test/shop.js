@@ -7,20 +7,63 @@
   const $ = (id) => document.getElementById(id);
 
   const INTRO_KEY = "pulltopia-shop-test-intro-v2";
+  const INTRO_SESSION_KEY = "pulltopia-shop-test-intro-session";
+
+  if ("scrollRestoration" in history) {
+    try { history.scrollRestoration = "manual"; } catch { /* ignore */ }
+  }
+
+  let shopScrollY = 0;
+
+  function scrollWindow(y) {
+    const top = Math.max(0, Number(y) || 0);
+    try { window.scrollTo({ top, left: 0, behavior: "instant" }); } catch { /* ignore */ }
+    window.scrollTo(0, top);
+    if (document.documentElement) document.documentElement.scrollTop = top;
+    if (document.body) document.body.scrollTop = top;
+  }
+
+  function shopGridVisible() {
+    const shop = $("shop-view");
+    const detail = $("detail-view");
+    return !!(shop && !shop.hidden && (!detail || detail.hidden));
+  }
+
+  function rememberShopScroll() {
+    if (shopGridVisible()) shopScrollY = window.scrollY || window.pageYOffset || 0;
+  }
+
+  function afterViewSwap(mode, productId) {
+    if (mode === "shop" && productId) {
+      scrollWindow(0);
+      requestAnimationFrame(() => {
+        scrollWindow(0);
+        requestAnimationFrame(() => scrollWindow(0));
+      });
+    } else if (mode === "shop") {
+      const y = shopScrollY;
+      scrollWindow(y);
+      requestAnimationFrame(() => {
+        scrollWindow(y);
+        requestAnimationFrame(() => scrollWindow(y));
+      });
+    }
+  }
 
   function markIntroSeen() {
-    try { localStorage.setItem(INTRO_KEY, "1"); } catch { /* ignore */ }
+    try { sessionStorage.setItem(INTRO_SESSION_KEY, "1"); } catch { /* ignore */ }
     document.documentElement.classList.remove("has-intro", "is-intro-ready");
   }
 
   function setupIntro() {
     const root = document.documentElement;
     const el = $("shop-intro");
-    if (!el) return;
+    const noop = { notifyLoaded() {} };
+    if (!el) return noop;
     if (!root.classList.contains("has-intro")) {
       el.hidden = true;
       el.setAttribute("aria-hidden", "true");
-      return;
+      return noop;
     }
 
     el.hidden = false;
@@ -30,9 +73,15 @@
     el.setAttribute("aria-modal", "true");
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fadeMs = 400;
-    const holdMs = reduce ? 700 : 1700;
+    let seenSession = false;
+    try { seenSession = sessionStorage.getItem(INTRO_SESSION_KEY) === "1"; } catch { /* ignore */ }
+    const minMs = reduce ? (seenSession ? 300 : 500) : (seenSession ? 400 : 1500);
+    const fadeMs = reduce ? 350 : 550;
+    const fill = el.querySelector(".loader-bar-fill");
     let closed = false;
+    let loaded = false;
+    let started = false;
+    let startedAt = 0;
     let fadeTimer = 0;
     let closeTimer = 0;
 
@@ -41,6 +90,7 @@
       closed = true;
       window.clearTimeout(fadeTimer);
       window.clearTimeout(closeTimer);
+      if (fill) fill.style.transform = "scaleX(1)";
       el.classList.add("is-leaving");
       closeTimer = window.setTimeout(() => {
         el.hidden = true;
@@ -52,6 +102,23 @@
         document.removeEventListener("keydown", skip);
         markIntroSeen();
       }, fadeMs);
+    };
+
+    const maybeClose = () => {
+      if (closed || !started || !loaded) return;
+      if (performance.now() - startedAt < minMs) return;
+      closeIntro();
+    };
+
+    const pumpBar = () => {
+      if (closed || !fill) return;
+      const t = performance.now() - startedAt;
+      let p;
+      if (!loaded) p = Math.min(0.9, (t / Math.max(minMs, 1)) * 0.9);
+      else p = Math.min(1, t / Math.max(minMs, 1));
+      fill.style.transform = `scaleX(${p})`;
+      if (p < 1 || !loaded) requestAnimationFrame(pumpBar);
+      else maybeClose();
     };
 
     const skip = (e) => {
@@ -66,12 +133,17 @@
     el.addEventListener("touchend", skip, { passive: true });
     document.addEventListener("keydown", skip);
 
-    let started = false;
     const start = () => {
       if (closed || started) return;
       started = true;
+      startedAt = performance.now();
       root.classList.add("is-intro-ready");
-      fadeTimer = window.setTimeout(closeIntro, holdMs);
+      if (fill) {
+        fill.style.transition = "none";
+        fill.style.transform = "scaleX(0)";
+      }
+      requestAnimationFrame(pumpBar);
+      window.setTimeout(maybeClose, minMs + 16);
     };
 
     const img = el.querySelector(".loader-emblem img");
@@ -82,6 +154,13 @@
     } else {
       start();
     }
+
+    return {
+      notifyLoaded() {
+        loaded = true;
+        maybeClose();
+      },
+    };
   }
 
   const config = window.PULLTOPIA_SHOP_CONFIG || {};
@@ -188,7 +267,7 @@
     box.hidden = false;
     box.setAttribute("aria-hidden", "false");
     const closeBtn = box.querySelector("[data-close='lightbox']");
-    if (closeBtn) closeBtn.focus();
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
 
   function syncDetailTotals(p) {
@@ -365,7 +444,11 @@
     }
     syncDetailTotals(p);
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => view.classList.add("is-in"));
+      scrollWindow(0);
+      requestAnimationFrame(() => {
+        scrollWindow(0);
+        view.classList.add("is-in");
+      });
     });
   }
 
@@ -533,6 +616,7 @@
   }
 
   function applyMode(mode, productId, animate) {
+    if (mode === "shop" && productId) rememberShopScroll();
     localStorage.setItem(MODE_KEY, mode);
     setHash(mode, productId);
     $("tab-shop").setAttribute("aria-selected", String(mode === "shop"));
@@ -569,6 +653,7 @@
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!animate || reduce) {
       swap();
+      afterViewSwap(mode, productId);
       return;
     }
     const wipe = $("wipe");
@@ -576,6 +661,7 @@
     wipe.className = "wipe on";
     setTimeout(() => {
       swap();
+      afterViewSwap(mode, productId);
       wipe.className = "wipe on out";
       setTimeout(() => {
         wipe.className = "wipe";
@@ -872,6 +958,22 @@
     });
     $("cart-open").addEventListener("click", openCart);
     document.addEventListener("click", (e) => {
+      const produktLink = e.target.closest('a[href^="#produkt/"]');
+      if (produktLink) {
+        const href = produktLink.getAttribute("href") || "";
+        const id = decodeURIComponent(href.replace(/^#produkt\//, ""));
+        if (id) {
+          e.preventDefault();
+          setMode("shop", { productId: id, animate: false });
+          return;
+        }
+      }
+      const shopHome = e.target.closest('a[href="#shop"]');
+      if (shopHome && !shopHome.hasAttribute("data-mode") && !shopHome.hasAttribute("data-crumb-cat")) {
+        e.preventDefault();
+        setMode("shop", { animate: false });
+        return;
+      }
       const crumb = e.target.closest("[data-crumb-cat]");
       if (crumb) {
         e.preventDefault();
@@ -987,7 +1089,7 @@
   }
 
   async function init() {
-    setupIntro();
+    const introCtl = setupIntro();
     bind();
     syncCount();
     try {
@@ -1015,6 +1117,7 @@
     setupShowcase();
     const { mode, productId } = modeFromHash();
     applyMode(mode, productId, false);
+    if (introCtl && introCtl.notifyLoaded) introCtl.notifyLoaded();
   }
 
   init();

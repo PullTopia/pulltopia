@@ -11,9 +11,7 @@
 <script>
 try{
   var q=new URLSearchParams(location.search).get("checkout");
-  var k="pulltopia-shop-test-intro-v2";
-  if(q==="success"||q==="cancel"){if(!localStorage.getItem(k))localStorage.setItem(k,"1");}
-  else if(!localStorage.getItem(k))document.documentElement.classList.add("has-intro");
+  if(q!=="success"&&q!=="cancel")document.documentElement.classList.add("has-intro");
 }catch(e){}
 </script>
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
@@ -92,10 +90,36 @@ try{
 
     <section class="soon" id="bald" aria-labelledby="soon-title">
       <div class="soon-inner">
-        <p class="soon-kicker">Bald im Shop</p>
-        <h2 id="soon-title">Aktuelle Angebote</h2>
-        <p class="soon-text">Angebote folgen, sobald der Verkauf startet. Hier gibt es noch keine laufenden Aktionen.</p>
-        <button type="button" class="soon-cta" id="soon-cta">Zur Übersicht</button>
+        <div class="soon-fx" aria-hidden="true">
+          <svg class="soon-bolts" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <path class="bolt b1" d="M180 20 L240 150 L190 150 L280 400"/>
+            <path class="bolt b2" d="M980 10 L900 140 L960 140 L820 410"/>
+            <path class="bolt b3" d="M70 80 L130 200 L90 200 L160 360"/>
+            <path class="bolt b4" d="M1100 70 L1040 190 L1088 190 L990 370"/>
+            <path class="bolt b5" d="M600 -10 L560 90 L610 90 L540 210"/>
+          </svg>
+          <span class="soon-shape tri s1"></span>
+          <span class="soon-shape circ s2"></span>
+          <span class="soon-shape plus s3"></span>
+          <span class="soon-shape chev s4"></span>
+          <span class="soon-shape tri s5"></span>
+          <span class="soon-shape circ s6"></span>
+          <span class="soon-shape plus s7"></span>
+          <span class="soon-shape chev s8"></span>
+        </div>
+        <div class="soon-fan" aria-hidden="true">
+          <div class="soon-card c1"><img src="img/preview/01-espeon-umbreon-set.webp" alt=""></div>
+          <div class="soon-card c2"><img src="img/preview/04-vunion-quajutsu.webp" alt=""></div>
+          <div class="soon-card c3 is-mid"><img src="img/preview/mid-autumn-gift-2026.webp" alt=""></div>
+          <div class="soon-card c4"><img src="img/preview/03-mewtwo-dragonite-combo.webp" alt=""></div>
+          <div class="soon-card c5"><img src="img/preview/08-gem-vol7-psyduck.webp" alt=""></div>
+        </div>
+        <div class="soon-copy">
+          <p class="soon-kicker">Bald im Shop</p>
+          <h2 id="soon-title" class="soon-glitch" data-text="AKTUELLE ANGEBOTE">AKTUELLE ANGEBOTE</h2>
+          <p class="soon-text">Angebote folgen, sobald der Verkauf startet. Hier gibt es noch keine laufenden Aktionen.</p>
+          <button type="button" class="soon-cta" id="soon-cta">Zur Übersicht <svg class="soon-cta-arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+        </div>
       </div>
     </section>
 

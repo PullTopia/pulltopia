@@ -61,8 +61,8 @@
       "deliveryTime": "folgt"
     },
     {
-      "id": "ord-vunion-connecting-box",
-      "name": "V-Union Connecting Box – 3er-Set",
+      "id": "ord-vunion-connecting-box-greninja",
+      "name": "V-Union Connecting Box Quajutsu",
       "example": false,
       "category": "pokemon",
       "priceCents": null,
@@ -73,8 +73,42 @@
         "vorschau"
       ],
       "language": "cn",
-      "image": "img/preview/04-vunion-connecting-box.webp",
-      "description": "V-Union Connecting Box – 3er-Set",
+      "image": "img/preview/04-vunion-quajutsu.webp",
+      "description": "V-Union Connecting Box Quajutsu",
+      "deliveryTime": "folgt"
+    },
+    {
+      "id": "ord-vunion-connecting-box-mewtwo",
+      "name": "V-Union Connecting Box Mewtu",
+      "example": false,
+      "category": "pokemon",
+      "priceCents": null,
+      "compareAtCents": null,
+      "stock": 0,
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "language": "cn",
+      "image": "img/preview/04-vunion-mewtu.webp",
+      "description": "V-Union Connecting Box Mewtu",
+      "deliveryTime": "folgt"
+    },
+    {
+      "id": "ord-vunion-connecting-box-zacian",
+      "name": "V-Union Connecting Box Zacian",
+      "example": false,
+      "category": "pokemon",
+      "priceCents": null,
+      "compareAtCents": null,
+      "stock": 0,
+      "status": "preview",
+      "tags": [
+        "vorschau"
+      ],
+      "language": "cn",
+      "image": "img/preview/04-vunion-zacian.webp",
+      "description": "V-Union Connecting Box Zacian",
       "deliveryTime": "folgt"
     },
     {
