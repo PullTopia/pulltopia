@@ -537,7 +537,7 @@ html.has-intro.is-intro-ready .loader-bar-fill{
 
 .feat{max-width:1200px;margin:0 auto 1.2rem;padding:0 0 1.4rem;position:relative}
 .feat-kicker{margin:0 auto .8rem;text-align:center;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:var(--cyan);font-weight:var(--fw-semibold)}
-.feat-viewport{position:relative;overflow:hidden;min-height:28rem;display:flex;align-items:center}
+.feat-viewport{position:relative;overflow:hidden;min-height:28rem;display:flex;align-items:center;touch-action:pan-y}
 .feat-track{display:flex;align-items:center;gap:1.15rem;will-change:transform;padding:.6rem 0 1.1rem}
 .feat-track.is-animating{transition:transform .45s cubic-bezier(.22,.7,.25,1)}
 .feat-card{
@@ -557,6 +557,7 @@ html.has-intro.is-intro-ready .loader-bar-fill{
   box-shadow:0 0 0 1px rgba(34,211,238,.28),0 18px 44px rgba(168,85,247,.28);
   z-index:2;
 }
+.feat-card,.feat-card a,.feat-card img{user-select:none;-webkit-user-drag:none}
 .feat-card a{display:block;color:inherit;text-decoration:none;padding:0 0 1.05rem}
 .feat-card img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#0c0a14}
 .feat-card h2{

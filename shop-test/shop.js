@@ -819,80 +819,153 @@
     const track = $("feat-track");
     const dots = $("feat-dots");
     const viewport = $("feat-viewport");
+    const root = $("feat");
     if (!track || !dots || !viewport || !products.length) return;
-    track.innerHTML = products.map((p) => {
+    const n = products.length;
+    const reduce = prefersReducedMotion();
+
+    const cardHtml = (p, real, clone) => {
       const href = `#produkt/${encodeURIComponent(p.id)}`;
       const price = hasPrice(p) ? `<p class="price">${euro(p.priceCents)}</p>` : `<p class="price pending">Preis folgt</p>`;
-      return `<article class="feat-card" data-feat-id="${escapeHtml(p.id)}">
-        <a href="${href}">
-          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">
+      return `<article class="feat-card" data-feat-id="${escapeHtml(p.id)}" data-real-index="${real}"${clone ? ' data-clone="1"' : ""}>
+        <a href="${href}" draggable="false">
+          <img src="${escapeHtml(p.image)}" alt="${clone ? "" : escapeHtml(p.name)}">
           <h2>${escapeHtml(p.name)}</h2>
           ${languageBadge(p)}
           ${price}
         </a>
       </article>`;
-    }).join("");
+    };
+
+    const copies = [];
+    for (let set = 0; set < 3; set++) {
+      products.forEach((p, real) => copies.push(cardHtml(p, real, set !== 1)));
+    }
+    track.innerHTML = copies.join("");
     dots.innerHTML = products.map((p, idx) =>
-      `<button type="button" class="feat-dot" data-feat-dot="${idx}" aria-label="Artikel ${idx + 1} von ${products.length}: ${escapeHtml(p.name)}"></button>`
+      `<button type="button" class="feat-dot" data-feat-dot="${idx}" aria-label="Artikel ${idx + 1} von ${n}: ${escapeHtml(p.name)}"></button>`
     ).join("");
 
     const cards = Array.from(track.children);
     const dotEls = Array.from(dots.children);
-    let index = 0;
+    let index = n;
     let dragging = false;
     let startX = 0;
     let lastX = 0;
     let startT = 0;
     let moved = false;
+    let wrapping = false;
+    let autoTimer = 0;
+    let idleTimer = 0;
+    const STEP_MS = 4000;
+    const IDLE_MS = 6000;
+
+    const realIndex = (i) => ((i % n) + n) % n;
 
     const announce = () => {
       const status = $("feat-status");
-      const p = products[index];
-      if (status && p) status.textContent = `Artikel ${index + 1} von ${products.length}: ${p.name}`;
+      const p = products[realIndex(index)];
+      if (status && p) status.textContent = `Artikel ${realIndex(index) + 1} von ${n}: ${p.name}`;
     };
 
     const layout = (animate) => {
+      const activeReal = realIndex(index);
       cards.forEach((card, i) => {
-        card.classList.toggle("is-active", i === index);
-        card.setAttribute("aria-hidden", i === index ? "false" : "true");
+        const on = i === index;
+        card.classList.toggle("is-active", on);
+        card.setAttribute("aria-hidden", on ? "false" : "true");
       });
-      dotEls.forEach((d, i) => d.setAttribute("aria-current", i === index ? "true" : "false"));
+      dotEls.forEach((d, i) => d.setAttribute("aria-current", i === activeReal ? "true" : "false"));
       const card = cards[index];
       if (!card) return;
-      track.classList.toggle("is-animating", !!animate && !prefersReducedMotion());
+      track.classList.toggle("is-animating", !!animate && !reduce);
       const vp = viewport.getBoundingClientRect();
-      const style = getComputedStyle(track);
-      const matrix = style.transform;
-      let current = 0;
-      if (matrix && matrix !== "none") {
-        const m = matrix.match(/matrix\(([^)]+)\)/);
-        if (m) current = parseFloat(m[1].split(",")[4]);
-        else {
-          const t = matrix.match(/translateX\(([-0-9.]+)px\)/);
-          if (t) current = parseFloat(t[1]);
-        }
-      }
+      const current = getTranslate(track);
       const cr = card.getBoundingClientRect();
       const next = current + (vp.left + vp.width / 2) - (cr.left + cr.width / 2);
       track.style.transform = `translateX(${next}px)`;
       announce();
     };
 
-    const go = (i, animate = true) => {
-      const n = cards.length;
-      index = ((i % n) + n) % n;
-      layout(animate);
+    const jumpTo = (i) => {
+      index = i;
+      track.classList.remove("is-animating");
+      track.style.transition = "none";
+      layout(false);
+      void track.offsetWidth;
+      track.style.transition = "";
+      wrapping = false;
     };
 
-    ["feat-prev","feat-next"].forEach((id) => {
+    const normalize = () => {
+      if (index >= 2 * n) jumpTo(index - n);
+      else if (index < n) jumpTo(index + n);
+      else wrapping = false;
+    };
+
+    const go = (i, animate = true) => {
+      if (wrapping && animate) return;
+      index = i;
+      const needsWrap = index >= 2 * n || index < n;
+      if (animate && !reduce && needsWrap) wrapping = true;
+      layout(animate && !reduce);
+      if (!animate || reduce) normalize();
+    };
+
+    const goToReal = (r, animate = true) => {
+      const target = ((r % n) + n) % n;
+      const cands = [target, target + n, target + 2 * n];
+      let best = cands[0];
+      cands.forEach((c) => {
+        if (Math.abs(c - index) < Math.abs(best - index)) best = c;
+      });
+      go(best, animate);
+    };
+
+    const stopAuto = () => {
+      window.clearTimeout(autoTimer);
+      autoTimer = 0;
+    };
+
+    const startAuto = () => {
+      stopAuto();
+      if (reduce) return;
+      if (document.visibilityState === "hidden") return;
+      const vis = viewport.getBoundingClientRect();
+      if (vis.bottom < 0 || vis.top > (window.innerHeight || 0)) return;
+      autoTimer = window.setTimeout(() => {
+        go(index + 1);
+        startAuto();
+      }, STEP_MS);
+    };
+
+    const bumpIdle = () => {
+      stopAuto();
+      window.clearTimeout(idleTimer);
+      if (reduce) return;
+      idleTimer = window.setTimeout(() => startAuto(), IDLE_MS);
+    };
+
+    track.addEventListener("transitionend", (e) => {
+      if (e.target !== track) return;
+      if (e.propertyName && e.propertyName !== "transform") return;
+      normalize();
+    });
+
+    ["feat-prev", "feat-next"].forEach((id) => {
       const btn = $(id);
       if (!btn) return;
       btn.addEventListener("pointerdown", (e) => e.stopPropagation());
-      btn.addEventListener("click", () => go(id === "feat-prev" ? index - 1 : index + 1));
+      btn.addEventListener("click", () => {
+        go(id === "feat-prev" ? index - 1 : index + 1);
+        bumpIdle();
+      });
     });
     dots.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-feat-dot]");
-      if (btn) go(Number(btn.getAttribute("data-feat-dot")));
+      if (!btn) return;
+      goToReal(Number(btn.getAttribute("data-feat-dot")));
+      bumpIdle();
     });
     track.addEventListener("click", (e) => {
       if (moved) {
@@ -905,32 +978,43 @@
       if (i >= 0 && i !== index) {
         e.preventDefault();
         go(i);
+        bumpIdle();
       }
     });
 
     const onDown = (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.target.closest(".feat-nav, .feat-dot, button")) return;
       dragging = true;
       moved = false;
+      wrapping = false;
       startX = lastX = e.clientX;
       startT = getTranslate(track);
       track.classList.remove("is-animating");
-      viewport.setPointerCapture?.(e.pointerId);
+      stopAuto();
+      window.clearTimeout(idleTimer);
     };
     const onMove = (e) => {
       if (!dragging) return;
       const dx = e.clientX - startX;
-      if (Math.abs(dx) > 6) moved = true;
+      if (Math.abs(dx) > 6) {
+        if (!moved) {
+          try { viewport.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
+        }
+        moved = true;
+      }
       lastX = e.clientX;
-      track.style.transform = `translateX(${startT + dx}px)`;
+      if (moved) track.style.transform = `translateX(${startT + dx}px)`;
     };
-    const onUp = (e) => {
+    const onUp = () => {
       if (!dragging) return;
       dragging = false;
       const dx = lastX - startX;
       if (dx > 50) go(index - 1);
       else if (dx < -50) go(index + 1);
       else go(index);
+      bumpIdle();
+      if (moved) window.setTimeout(() => { moved = false; }, 0);
     };
     viewport.addEventListener("pointerdown", onDown);
     viewport.addEventListener("pointermove", onMove);
@@ -939,15 +1023,47 @@
 
     viewport.setAttribute("tabindex", "0");
     viewport.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
-      else if (e.key === "Home") { e.preventDefault(); go(0); }
-      else if (e.key === "End") { e.preventDefault(); go(cards.length - 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); bumpIdle(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); bumpIdle(); }
+      else if (e.key === "Home") { e.preventDefault(); goToReal(0); bumpIdle(); }
+      else if (e.key === "End") { e.preventDefault(); goToReal(n - 1); bumpIdle(); }
     });
+
+    const hoverRoot = root || viewport;
+    hoverRoot.addEventListener("mouseenter", () => { stopAuto(); window.clearTimeout(idleTimer); });
+    hoverRoot.addEventListener("mouseleave", bumpIdle);
+    hoverRoot.addEventListener("focusin", () => { stopAuto(); window.clearTimeout(idleTimer); });
+    hoverRoot.addEventListener("focusout", (e) => {
+      if (!hoverRoot.contains(e.relatedTarget)) bumpIdle();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        stopAuto();
+        window.clearTimeout(idleTimer);
+      } else bumpIdle();
+    });
+    if ("IntersectionObserver" in window) {
+      let wasOff = false;
+      const io = new IntersectionObserver((entries) => {
+        const on = entries.some((en) => en.isIntersecting);
+        if (!on) {
+          wasOff = true;
+          stopAuto();
+          window.clearTimeout(idleTimer);
+        } else if (wasOff) {
+          wasOff = false;
+          bumpIdle();
+        }
+      }, { threshold: 0.35 });
+      io.observe(viewport);
+    }
 
     const ro = new ResizeObserver(() => layout(false));
     ro.observe(viewport);
-    requestAnimationFrame(() => layout(false));
+    requestAnimationFrame(() => {
+      jumpTo(n);
+      if (!reduce) startAuto();
+    });
   }
 
   function getTranslate(el) {
