@@ -18,7 +18,7 @@ try{
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preload" href="../neon/fonts/cinzel-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="shop.css?v=969e8ab-carousel-loop">
+<link rel="stylesheet" href="shop.css?v=9977eb2-konto">
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -57,6 +57,14 @@ try{
     <button type="button" role="tab" id="tab-shop" aria-controls="shop-view" data-mode="shop">Shop</button>
     <button type="button" role="tab" id="tab-discord" aria-controls="discord-view" data-mode="discord">Discord</button>
   </div>
+
+  <button type="button" class="acc-btn" id="account-open" aria-label="Anmelden oder registrieren">
+    <span class="acc-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20.2c1.2-3.8 4.2-5.7 7.5-5.7s6.3 1.9 7.5 5.7"/></svg>
+      <span class="acc-dot"></span>
+    </span>
+    <span class="acc-label">Anmelden</span>
+  </button>
 
   <button type="button" class="cart-btn" id="cart-open" aria-controls="cart-drawer" aria-expanded="false">
     <span class="cart-ico" aria-hidden="true">
@@ -239,6 +247,10 @@ try{
     <div class="detail-sticky" id="detail-sticky" hidden></div>
   </section>
 
+  <section id="account-view" class="view account-view" aria-label="Kundenkonto" hidden>
+    <div class="account-body" id="account-body"></div>
+  </section>
+
   <section id="discord-view" class="view discord-view" role="tabpanel" aria-labelledby="tab-discord" hidden>
     <p class="sr">Aktuelle PullTopia-Website (Discord-Ansicht)</p>
     <iframe id="discord-frame" title="Aktuelle PullTopia-Website" src="about:blank"></iframe>
@@ -287,7 +299,7 @@ try{
   </nav>
 </footer>
 
-<script src="config.js?v=969e8ab-carousel-loop"></script>
-<script src="shop.js?v=969e8ab-carousel-loop" defer></script>
+<script src="config.js?v=9977eb2-konto"></script>
+<script src="shop.js?v=9977eb2-konto" defer></script>
 </body>
 </html>

@@ -7,3 +7,11 @@ workers_dev = true
 CHECKOUT_MODE = "test"
 ALLOWED_ORIGINS = "https://pulltopia.github.io"
 CATALOG_URL = "https://pulltopia.github.io/pulltopia/shop-test/products.json"
+DISCORD_CLIENT_ID = ""
+SHOP_URL = "https://pulltopia.github.io/pulltopia/shop-test/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pulltopia-shop-accounts"
+database_id = "f48e2b28-91bf-4492-aa59-124682725fe4"
+migrations_dir = "migrations"

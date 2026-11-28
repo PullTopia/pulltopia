@@ -66,7 +66,9 @@
   }
 
   function afterViewSwap(mode, productId) {
-    if (mode === "shop" && productId) {
+    if (mode === "konto") {
+      pinScroll(0);
+    } else if (mode === "shop" && productId) {
       const view = $("detail-view");
       pinScroll(0, {
         onImages: view ? [...view.querySelectorAll("img")] : [],
@@ -79,11 +81,13 @@
 
   function navUrl(mode, productId) {
     if (productId) return `#produkt/${encodeURIComponent(productId)}`;
+    if (mode === "konto") return "#konto";
     return mode === "discord" ? "#discord" : "#shop";
   }
 
   function navState(mode, productId) {
     if (productId) return { view: "product", id: productId };
+    if (mode === "konto") return { view: "konto" };
     return { view: mode === "discord" ? "discord" : "shop" };
   }
 
@@ -410,11 +414,14 @@
     const sale = (p.tags || []).includes("sale") || (p.compareAtCents > p.priceCents);
     const disabled = !canAdd(p);
     return `<article class="card" data-id="${p.id}">
-      <a class="pic" href="#produkt/${encodeURIComponent(p.id)}" aria-label="${p.name}">
-        <img src="${p.image}" alt="">
-        ${badge(p)}
-        ${sale ? `<span class="badge sale">Sale</span>` : ""}
-      </a>
+      <div class="pic-wrap">
+        <a class="pic" href="#produkt/${encodeURIComponent(p.id)}" aria-label="${p.name}">
+          <img src="${p.image}" alt="">
+          ${badge(p)}
+          ${sale ? `<span class="badge sale">Sale</span>` : ""}
+        </a>
+        ${wishBtn(p.id)}
+      </div>
       <div class="body">
         <p class="meta">${CATS[p.category] || p.category}</p>
         <h2><a href="#produkt/${encodeURIComponent(p.id)}">${p.name}</a></h2>
@@ -476,6 +483,7 @@
           ${badge(p)}
           ${sale ? `<span class="badge sale">Sale</span>` : ""}
           <button type="button" class="zoom-btn" data-zoom="${escapeHtml(p.image)}" data-zoom-alt="${alt}" aria-label="Bild vergrößern">${lupeIcon}</button>
+          ${wishBtn(p.id, "detail")}
         </div>
       </div>
       <div class="detail-copy">
@@ -594,7 +602,7 @@
     try {
       const res = await fetch(`${url}/checkout`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...authHeaders() },
         body: JSON.stringify({ items, successPath: location.origin + location.pathname + "#shop", cancelPath: location.origin + location.pathname + "#shop" }),
       });
       const data = await res.json().catch(() => ({}));
@@ -662,6 +670,7 @@
   function modeFromHash() {
     const hash = (location.hash || "").replace(/^#/, "");
     if (hash === "discord" || hash.startsWith("discord")) return { mode: "discord", productId: null };
+    if (hash === "konto" || hash.startsWith("konto")) return { mode: "konto", productId: null };
     const pid = productIdFromHash(hash);
     if (pid) return { mode: "shop", productId: pid };
     if (hash === "shop" || hash.startsWith("shop")) return { mode: "shop", productId: null };
@@ -678,11 +687,26 @@
   }
 
   function applyMode(mode, productId, animate) {
-    localStorage.setItem(MODE_KEY, mode);
+    if (mode !== "konto") localStorage.setItem(MODE_KEY, mode);
     $("tab-shop").setAttribute("aria-selected", String(mode === "shop"));
     $("tab-discord").setAttribute("aria-selected", String(mode === "discord"));
+    const accBtn = $("account-open");
+    if (accBtn) accBtn.setAttribute("aria-current", mode === "konto" ? "page" : "false");
+    const accView = $("account-view");
+    if (accView) accView.hidden = mode !== "konto";
     const swap = () => {
-      if (mode === "discord") {
+      if (mode === "konto") {
+        $("shop-view").hidden = true;
+        $("detail-view").hidden = true;
+        $("discord-view").hidden = true;
+        document.body.classList.remove("is-detail", "is-discord");
+        document.body.classList.add("is-shop");
+        const sticky = $("detail-sticky");
+        if (sticky) sticky.hidden = true;
+        closeLightbox();
+        closeCart();
+        renderAccount();
+      } else if (mode === "discord") {
         $("shop-view").hidden = true;
         $("detail-view").hidden = true;
         document.body.classList.remove("is-detail");
@@ -737,7 +761,16 @@
 
     if (!fromPop) {
       const cur = history.state || {};
-      if (mode === "shop" && !productId) {
+      if (mode === "konto") {
+        if (cur.view !== "konto") {
+          rememberShopScroll();
+          commitNav(mode, null, false);
+        }
+        productEntryFromShop = false;
+      } else if (cur.view === "konto") {
+        commitNav(mode, productId, false);
+        productEntryFromShop = false;
+      } else if (mode === "shop" && !productId) {
         if (cur.view === "product" && productEntryFromShop) {
           history.back();
           return;
@@ -769,6 +802,7 @@
     if (st.view === "shop") productEntryFromShop = false;
     else if (st.view === "product") productEntryFromShop = true;
     if (st.view === "discord") setMode("discord", { animate: false, fromPop: true });
+    else if (st.view === "konto") setMode("konto", { animate: false, fromPop: true });
     else setMode("shop", { productId: st.id || null, animate: false, fromPop: true });
   }
 
@@ -1163,6 +1197,571 @@
     }
   }
 
+  /* ---------- Kundenkonto (optional) ---------- */
+  const SESSION_KEY = "pulltopia-shop-test-session";
+  const initialHash = location.hash || "";
+  const WISH_KEY = "pulltopia-shop-test-wishlist";
+  const acct = {
+    token: null,
+    user: null,
+    address: null,
+    wishlist: [],
+    orders: null,
+    loaded: false,
+    loading: false,
+    discord: false,
+    tab: "login",
+    editAddress: false,
+    confirmDelete: false,
+    flash: "",
+    flashKind: "info",
+  };
+  try { acct.token = sessionStorage.getItem(SESSION_KEY) || null; } catch { acct.token = null; }
+
+  const heartIcon = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.1 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z" fill="var(--heart-fill,none)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  const personIcon = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.8"/><path d="M4.5 20.2c1.2-3.8 4.2-5.7 7.5-5.7s6.3 1.9 7.5 5.7"/></svg>`;
+  const chatIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><circle cx="9" cy="11" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/></svg>`;
+
+  function setToken(t) {
+    acct.token = t || null;
+    try {
+      if (t) sessionStorage.setItem(SESSION_KEY, t);
+      else sessionStorage.removeItem(SESSION_KEY);
+    } catch { /* ignore */ }
+  }
+
+  function authHeaders() {
+    return acct.token ? { authorization: `Bearer ${acct.token}` } : {};
+  }
+
+  async function api(path, opts = {}) {
+    const base = checkoutUrl();
+    if (!base) throw new Error("Kundenkonten sind gerade nicht erreichbar.");
+    const init = { method: opts.method || "GET", headers: { ...authHeaders() } };
+    if (opts.body !== undefined) {
+      init.headers["content-type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+    let res;
+    try {
+      res = await fetch(base + path, init);
+    } catch {
+      throw new Error("Keine Verbindung. Bitte versuche es gleich noch einmal.");
+    }
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && acct.token && !path.startsWith("/auth/")) {
+      logoutLocal();
+      acct.flash = "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.";
+      acct.flashKind = "info";
+    }
+    if (!res.ok) {
+      const err = new Error(data.error || "Da ist etwas schiefgelaufen.");
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function loadLocalWish() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(WISH_KEY) || "[]");
+      return Array.isArray(raw) ? raw.filter((x) => typeof x === "string").slice(0, 200) : [];
+    } catch {
+      return [];
+    }
+  }
+  function saveLocalWish(list) {
+    try { localStorage.setItem(WISH_KEY, JSON.stringify(list)); } catch { /* ignore */ }
+  }
+  function wishList() {
+    return acct.user ? acct.wishlist : loadLocalWish();
+  }
+  function isWished(id) {
+    return wishList().includes(id);
+  }
+
+  function wishBtn(id, cls = "") {
+    const on = isWished(id);
+    return `<button type="button" class="wish ${cls}" data-wish="${escapeHtml(id)}" aria-pressed="${on}" aria-label="${on ? "Von der Merkliste entfernen" : "Auf die Merkliste"}">${heartIcon}</button>`;
+  }
+
+  function syncWishButtons() {
+    const list = wishList();
+    document.querySelectorAll("[data-wish]").forEach((b) => {
+      const on = list.includes(b.getAttribute("data-wish"));
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", on ? "Von der Merkliste entfernen" : "Auf die Merkliste");
+    });
+  }
+
+  async function toggleWish(id) {
+    if (!id) return;
+    const list = wishList().slice();
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1);
+    else list.push(id);
+    if (acct.user) {
+      const before = acct.wishlist;
+      acct.wishlist = list;
+      syncWishButtons();
+      if (accountVisible()) renderAccount();
+      try {
+        const r = await api("/account/wishlist", { method: "PUT", body: { ids: list } });
+        acct.wishlist = r.wishlist || list;
+      } catch {
+        acct.wishlist = before;
+      }
+    } else {
+      saveLocalWish(list);
+    }
+    syncWishButtons();
+    if (accountVisible()) renderAccount();
+  }
+
+  function syncAccountButton() {
+    const btn = $("account-open");
+    if (!btn) return;
+    const on = !!acct.user;
+    btn.classList.toggle("is-in", on);
+    const label = btn.querySelector(".acc-label");
+    if (label) label.textContent = on ? "Mein Konto" : "Anmelden";
+    btn.setAttribute("aria-label", on ? "Mein Konto" : "Anmelden oder registrieren");
+  }
+
+  function accountVisible() {
+    const v = $("account-view");
+    return !!(v && !v.hidden);
+  }
+
+  function logoutLocal() {
+    setToken(null);
+    acct.user = null;
+    acct.address = null;
+    acct.wishlist = [];
+    acct.orders = null;
+    acct.loaded = false;
+    acct.editAddress = false;
+    acct.confirmDelete = false;
+    syncAccountButton();
+    syncWishButtons();
+  }
+
+  async function loadAccount() {
+    if (!acct.token) {
+      acct.loaded = true;
+      return;
+    }
+    acct.loading = true;
+    try {
+      const data = await api("/account");
+      acct.user = data.user;
+      acct.address = data.address;
+      acct.wishlist = data.wishlist || [];
+      // lokale Merkliste beim ersten Laden übernehmen
+      const local = loadLocalWish();
+      const merged = [...new Set([...acct.wishlist, ...local])];
+      if (local.length && merged.length !== acct.wishlist.length) {
+        try {
+          const r = await api("/account/wishlist", { method: "PUT", body: { ids: merged } });
+          acct.wishlist = r.wishlist || merged;
+        } catch { /* lokal bleibt erhalten */ }
+      }
+      if (local.length) saveLocalWish([]);
+    } catch {
+      if (!acct.token) acct.user = null;
+    } finally {
+      acct.loading = false;
+      acct.loaded = true;
+      syncAccountButton();
+      syncWishButtons();
+    }
+  }
+
+  async function loadOrders() {
+    try {
+      const r = await api("/account/orders");
+      acct.orders = r.orders || [];
+    } catch {
+      acct.orders = acct.orders || [];
+    }
+    if (accountVisible()) renderAccount();
+  }
+
+  async function afterLogin(data) {
+    setToken(data.token);
+    acct.user = data.user;
+    acct.loaded = false;
+    acct.orders = null;
+    acct.flash = "";
+    await loadAccount();
+    renderAccount();
+    loadOrders();
+    scrollWindow(0);
+  }
+
+  const fmtDate = (sec) => {
+    try {
+      return new Date(sec * 1000).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    } catch {
+      return "";
+    }
+  };
+
+  function testNotice() {
+    return `<div class="acc-note" role="note">
+      <strong>Testseite – bitte keine echten Daten eingeben.</strong>
+      <a href="#konto" class="acc-dsl" data-acc="dsl">Datenschutz (folgt)</a>
+      <p class="acc-dsl-msg" id="acc-dsl-msg" hidden>Die Datenschutzerklärung für Kundenkonten wird vor dem echten Start ergänzt.</p>
+    </div>`;
+  }
+
+  function flashHtml() {
+    if (!acct.flash) return "";
+    return `<p class="acc-flash ${acct.flashKind === "ok" ? "ok" : ""}" role="status">${escapeHtml(acct.flash)}</p>`;
+  }
+
+  function discordBlock() {
+    if (acct.discord) {
+      return `<a class="acc-discord" href="${escapeHtml(checkoutUrl())}/auth/discord/start" data-acc="discord">${chatIcon}<span>Mit Discord anmelden</span></a>`;
+    }
+    return `<button type="button" class="acc-discord" disabled aria-describedby="discord-soon">${chatIcon}<span>Mit Discord anmelden</span></button>
+      <p class="acc-soon" id="discord-soon">Discord-Anmeldung folgt in Kürze</p>`;
+  }
+
+  function authHtml() {
+    const login = acct.tab !== "register";
+    return `
+      <div class="acc-auth">
+        <div class="acc-head">
+          <span class="acc-crest"><img src="../assets/img/logo-64.webp" width="44" height="44" alt=""></span>
+          <div>
+            <p class="acc-kicker">Kundenkonto · freiwillig</p>
+            <h1>${login ? "Willkommen zurück" : "Konto erstellen"}</h1>
+          </div>
+        </div>
+        <p class="acc-lead">Ein Konto ist nicht nötig – du kannst weiterhin als Gast bestellen. Mit Konto siehst du deine Bestellungen, speicherst deine Lieferadresse und deine Merkliste.</p>
+        ${flashHtml()}
+        <div class="acc-tabs" role="tablist" aria-label="Anmelden oder registrieren">
+          <button type="button" role="tab" id="acc-tab-login" aria-selected="${login}" data-acc="tab" data-tab="login">Anmelden</button>
+          <button type="button" role="tab" id="acc-tab-register" aria-selected="${!login}" data-acc="tab" data-tab="register">Registrieren</button>
+        </div>
+        <form class="acc-form" id="${login ? "acc-login" : "acc-register"}" novalidate>
+          <label class="acc-field"><span>E-Mail-Adresse</span>
+            <input type="email" name="email" id="acc-email" autocomplete="${login ? "username" : "email"}" inputmode="email" required maxlength="254" placeholder="name@beispiel.de">
+          </label>
+          <label class="acc-field"><span>Passwort</span>
+            <input type="password" name="password" id="acc-password" autocomplete="${login ? "current-password" : "new-password"}" required ${login ? "" : 'minlength="10"'} maxlength="200" placeholder="${login ? "Dein Passwort" : "Mindestens 10 Zeichen"}">
+          </label>
+          ${login ? "" : `<label class="acc-field"><span>Passwort wiederholen</span>
+            <input type="password" name="password2" id="acc-password2" autocomplete="new-password" required minlength="10" maxlength="200" placeholder="Noch einmal eingeben">
+          </label>`}
+          <p class="acc-error" id="acc-error" role="alert" hidden></p>
+          <button type="submit" class="btn acc-submit">${login ? "Anmelden" : "Konto erstellen"}</button>
+        </form>
+        <div class="acc-or"><span>oder</span></div>
+        ${discordBlock()}
+        <button type="button" class="btn ghost acc-guest" data-acc="shop">Weiter als Gast einkaufen</button>
+        <p class="acc-fine">${login ? "Passwort vergessen? Das Zurücksetzen per E-Mail folgt später." : "Es wird noch keine Bestätigungs-E-Mail verschickt."}</p>
+      </div>`;
+  }
+
+  function ordersHtml() {
+    if (acct.orders === null) return `<p class="acc-muted">Bestellungen werden geladen …</p>`;
+    if (!acct.orders.length) {
+      return `<div class="acc-empty">
+        <p>Noch keine Bestellungen.</p>
+        <p class="acc-muted">Testbestellungen, die du angemeldet startest, erscheinen hier.</p>
+        <button type="button" class="btn ghost" data-acc="shop">Zum Shop</button>
+      </div>`;
+    }
+    return `<ul class="acc-orders">${acct.orders.map((o) => `
+      <li>
+        <div class="acc-order-top"><strong>Testbestellung …${escapeHtml(o.ref)}</strong><span class="acc-pill">${escapeHtml(o.status)}</span></div>
+        <div class="acc-muted">${fmtDate(o.createdAt)} · ${euro(o.totalCents)}</div>
+        <div class="acc-muted">${(o.items || []).map((i) => `${Number(i.qty) || 1} × ${escapeHtml(i.name)}`).join(", ")}</div>
+      </li>`).join("")}</ul>`;
+  }
+
+  function addressHtml() {
+    const a = acct.address;
+    if (a && !acct.editAddress) {
+      return `<address class="acc-addr">
+          ${escapeHtml(a.name)}<br>${escapeHtml(a.street)}${a.extra ? `<br>${escapeHtml(a.extra)}` : ""}<br>${escapeHtml(a.zip)} ${escapeHtml(a.city)}<br>${escapeHtml(a.country)}
+        </address>
+        <div class="acc-row">
+          <button type="button" class="btn ghost" data-acc="edit-address">Bearbeiten</button>
+          <button type="button" class="btn ghost danger" data-acc="delete-address">Löschen</button>
+        </div>`;
+    }
+    const v = a || { country: "Deutschland" };
+    const f = (k) => escapeHtml(v[k] || "");
+    return `<form class="acc-form" id="acc-address" novalidate>
+        <label class="acc-field"><span>Vor- und Nachname</span><input name="name" autocomplete="name" maxlength="80" value="${f("name")}" required></label>
+        <label class="acc-field"><span>Straße und Hausnummer</span><input name="street" autocomplete="address-line1" maxlength="120" value="${f("street")}" required></label>
+        <label class="acc-field"><span>Adresszusatz <small>(optional)</small></span><input name="extra" autocomplete="address-line2" maxlength="120" value="${f("extra")}"></label>
+        <div class="acc-two">
+          <label class="acc-field"><span>PLZ</span><input name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="12" value="${f("zip")}" required></label>
+          <label class="acc-field"><span>Ort</span><input name="city" autocomplete="address-level2" maxlength="80" value="${f("city")}" required></label>
+        </div>
+        <label class="acc-field"><span>Land</span><input name="country" autocomplete="country-name" maxlength="60" value="${f("country")}"></label>
+        <p class="acc-error" id="acc-addr-error" role="alert" hidden></p>
+        <div class="acc-row">
+          <button type="submit" class="btn">Adresse speichern</button>
+          ${a ? `<button type="button" class="btn ghost" data-acc="cancel-address">Abbrechen</button>` : ""}
+        </div>
+      </form>`;
+  }
+
+  function wishHtml() {
+    const items = wishList().map((id) => product(id)).filter(Boolean);
+    if (!items.length) {
+      return `<div class="acc-empty"><p>Deine Merkliste ist leer.</p><p class="acc-muted">Tippe bei einem Artikel auf das Herz, um ihn zu merken.</p></div>`;
+    }
+    return `<ul class="acc-wish">${items.map((p) => `
+      <li>
+        <a href="#produkt/${encodeURIComponent(p.id)}" class="acc-wish-pic"><img src="${escapeHtml(p.image)}" alt="" loading="lazy"></a>
+        <div class="acc-wish-copy">
+          <a href="#produkt/${encodeURIComponent(p.id)}">${escapeHtml(p.name)}</a>
+          <span class="acc-muted">${hasPrice(p) ? euro(p.priceCents) : "Preis folgt"}</span>
+        </div>
+        ${wishBtn(p.id, "sm")}
+      </li>`).join("")}</ul>`;
+  }
+
+  function dashboardHtml() {
+    const u = acct.user || {};
+    const name = u.method === "discord" ? (u.discordName || "Discord") : (u.email || "");
+    const initial = (name || "P").trim().charAt(0).toUpperCase() || "P";
+    return `
+      <div class="acc-dash">
+        <div class="acc-profile">
+          <span class="acc-avatar" aria-hidden="true">${escapeHtml(initial)}</span>
+          <div class="acc-profile-copy">
+            <p class="acc-kicker">Mein Konto</p>
+            <h1 class="acc-name">${escapeHtml(name)}</h1>
+            <p class="acc-muted">${u.method === "discord" ? "Angemeldet mit Discord" : "Angemeldet mit E-Mail"}${u.createdAt ? ` · dabei seit ${fmtDate(u.createdAt)}` : ""}</p>
+          </div>
+        </div>
+        ${flashHtml()}
+        <div class="acc-grid">
+          <section class="acc-card" aria-labelledby="acc-orders-h">
+            <h2 id="acc-orders-h">Bestellungen</h2>
+            ${ordersHtml()}
+          </section>
+          <section class="acc-card" aria-labelledby="acc-addr-h">
+            <h2 id="acc-addr-h">Lieferadresse</h2>
+            ${addressHtml()}
+          </section>
+          <section class="acc-card" aria-labelledby="acc-wish-h">
+            <h2 id="acc-wish-h">Merkliste <span class="acc-count">${wishList().filter((id) => product(id)).length}</span></h2>
+            ${wishHtml()}
+          </section>
+          <section class="acc-card" aria-labelledby="acc-set-h">
+            <h2 id="acc-set-h">Konto</h2>
+            <button type="button" class="btn ghost" data-acc="logout">Abmelden</button>
+            ${acct.confirmDelete
+              ? `<div class="acc-confirm" role="alertdialog" aria-labelledby="acc-del-q">
+                  <p id="acc-del-q"><strong>Konto wirklich löschen?</strong> Profil, Lieferadresse, Merkliste und die Zuordnung deiner Bestellungen werden sofort gelöscht.</p>
+                  <div class="acc-row">
+                    <button type="button" class="btn danger-solid" data-acc="delete-confirm">Ja, endgültig löschen</button>
+                    <button type="button" class="btn ghost" data-acc="delete-cancel">Abbrechen</button>
+                  </div>
+                </div>`
+              : `<button type="button" class="btn ghost danger" data-acc="delete">Konto löschen</button>`}
+          </section>
+        </div>
+      </div>`;
+  }
+
+  function renderAccount() {
+    const root = $("account-body");
+    if (!root) return;
+    if (acct.token && !acct.loaded) {
+      root.innerHTML = `${testNotice()}<p class="acc-muted acc-loading">Konto wird geladen …</p>`;
+      if (!acct.loading) loadAccount().then(() => { renderAccount(); if (acct.user) loadOrders(); });
+      return;
+    }
+    root.innerHTML = testNotice() + (acct.user ? dashboardHtml() : authHtml());
+  }
+
+  function showError(id, msg) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  const EMAIL_OK = /^[^\s@<>()"',;:]{1,64}@[^\s@<>()"',;:]{1,190}\.[a-z]{2,24}$/i;
+
+  async function submitAuth(form) {
+    const register = form.id === "acc-register";
+    const email = String(form.email.value || "").trim();
+    const password = String(form.password.value || "");
+    if (!EMAIL_OK.test(email)) return showError("acc-error", "Bitte gib eine gültige E-Mail-Adresse ein.");
+    if (register) {
+      if (password.length < 10) return showError("acc-error", "Das Passwort braucht mindestens 10 Zeichen.");
+      if (password !== String(form.password2.value || "")) return showError("acc-error", "Die Passwörter stimmen nicht überein.");
+    } else if (!password) {
+      return showError("acc-error", "Bitte gib dein Passwort ein.");
+    }
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    showError("acc-error", "");
+    try {
+      const data = await api(register ? "/auth/register" : "/auth/login", { method: "POST", body: { email, password } });
+      await afterLogin(data);
+    } catch (err) {
+      showError("acc-error", err.message);
+      btn.disabled = false;
+    }
+  }
+
+  async function submitAddress(form) {
+    const body = {};
+    ["name", "street", "extra", "zip", "city", "country"].forEach((k) => { body[k] = String(form[k].value || "").trim(); });
+    if (!body.name || !body.street || !body.zip || !body.city) {
+      return showError("acc-addr-error", "Bitte fülle Name, Straße, PLZ und Ort aus.");
+    }
+    const btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      const r = await api("/account/address", { method: "PUT", body });
+      acct.address = r.address;
+      acct.editAddress = false;
+      acct.flash = "Lieferadresse gespeichert.";
+      acct.flashKind = "ok";
+      renderAccount();
+    } catch (err) {
+      showError("acc-addr-error", err.message);
+      btn.disabled = false;
+    }
+  }
+
+  async function accountAction(el) {
+    const act = el.getAttribute("data-acc");
+    if (act === "tab") {
+      acct.tab = el.getAttribute("data-tab") === "register" ? "register" : "login";
+      acct.flash = "";
+      renderAccount();
+      const first = $("acc-email");
+      if (first) first.focus({ preventScroll: true });
+    } else if (act === "shop") {
+      setMode("shop", { animate: false });
+    } else if (act === "dsl") {
+      const m = $("acc-dsl-msg");
+      if (m) m.hidden = !m.hidden;
+    } else if (act === "logout") {
+      try { await api("/auth/logout", { method: "POST", body: {} }); } catch { /* lokal trotzdem abmelden */ }
+      logoutLocal();
+      acct.tab = "login";
+      acct.flash = "Du bist abgemeldet.";
+      acct.flashKind = "ok";
+      renderAccount();
+    } else if (act === "edit-address") {
+      acct.editAddress = true;
+      acct.flash = "";
+      renderAccount();
+    } else if (act === "cancel-address") {
+      acct.editAddress = false;
+      renderAccount();
+    } else if (act === "delete-address") {
+      try {
+        await api("/account/address", { method: "DELETE" });
+        acct.address = null;
+        acct.editAddress = false;
+        acct.flash = "Lieferadresse gelöscht.";
+        acct.flashKind = "ok";
+      } catch (err) {
+        acct.flash = err.message;
+        acct.flashKind = "info";
+      }
+      renderAccount();
+    } else if (act === "delete") {
+      acct.confirmDelete = true;
+      renderAccount();
+    } else if (act === "delete-cancel") {
+      acct.confirmDelete = false;
+      renderAccount();
+    } else if (act === "delete-confirm") {
+      el.disabled = true;
+      try {
+        await api("/account", { method: "DELETE" });
+        logoutLocal();
+        saveLocalWish([]);
+        acct.tab = "login";
+        acct.flash = "Dein Konto und deine Daten wurden gelöscht.";
+        acct.flashKind = "ok";
+      } catch (err) {
+        acct.flash = err.message;
+        acct.flashKind = "info";
+      }
+      renderAccount();
+      scrollWindow(0);
+    }
+  }
+
+  function bindAccount() {
+    const btn = $("account-open");
+    if (btn) btn.addEventListener("click", () => setMode("konto", { animate: false }));
+    const view = $("account-view");
+    if (!view) return;
+    view.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-acc]");
+      if (!el || el.getAttribute("data-acc") === "discord") return;
+      e.preventDefault();
+      accountAction(el);
+    });
+    view.addEventListener("submit", (e) => {
+      const form = e.target;
+      e.preventDefault();
+      if (form.id === "acc-login" || form.id === "acc-register") submitAuth(form);
+      else if (form.id === "acc-address") submitAddress(form);
+    });
+  }
+
+  // #konto?code=… (Discord-Rückkehr) oder #konto?fehler=…
+  function takeHashParams() {
+    const m = initialHash.match(/^#konto\?(.*)$/);
+    if (!m) return null;
+    const params = new URLSearchParams(m[1]);
+    return { code: params.get("code"), error: params.get("fehler") };
+  }
+
+  async function initAccount() {
+    const hp = takeHashParams();
+    const base = checkoutUrl();
+    if (base) {
+      try {
+        const res = await fetch(base + "/auth/config");
+        const cfg = await res.json();
+        acct.discord = !!cfg.discord;
+      } catch { acct.discord = false; }
+    }
+    if (hp && hp.error) {
+      acct.flash = hp.error === "discord-folgt"
+        ? "Discord-Anmeldung folgt in Kürze."
+        : "Die Discord-Anmeldung hat nicht geklappt. Bitte versuche es erneut.";
+      acct.flashKind = "info";
+    }
+    if (hp && hp.code) {
+      try {
+        const data = await api("/auth/exchange", { method: "POST", body: { code: hp.code } });
+        await afterLogin(data);
+        return;
+      } catch (err) {
+        acct.flash = err.message;
+      }
+    }
+    if (acct.token) await loadAccount();
+    else acct.loaded = true;
+    syncAccountButton();
+    syncWishButtons();
+    if (accountVisible()) {
+      renderAccount();
+      if (acct.user) loadOrders();
+    }
+  }
+
   function bind() {
     document.querySelectorAll("[data-mode]").forEach((el) => {
       el.addEventListener("click", (e) => {
@@ -1171,7 +1770,13 @@
       });
     });
     $("cart-open").addEventListener("click", openCart);
+    bindAccount();
     document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-wish]")) {
+        e.preventDefault();
+        toggleWish(e.target.closest("[data-wish]").getAttribute("data-wish"));
+        return;
+      }
       const produktLink = e.target.closest('a[href^="#produkt/"]');
       if (produktLink) {
         const href = produktLink.getAttribute("href") || "";
@@ -1294,12 +1899,12 @@
       if (ignoringPop) return;
       const parsed = stateFromHash();
       if (statesEqual(history.state, parsed)) return;
-      withNavLock(() => history.replaceState(parsed, "", navUrl(parsed.view === "discord" ? "discord" : "shop", parsed.id || null)));
+      withNavLock(() => history.replaceState(parsed, "", navUrl(parsed.view === "discord" || parsed.view === "konto" ? parsed.view : "shop", parsed.id || null)));
       applyState(parsed);
     });
     window.addEventListener("pageshow", (e) => {
       const st = history.state || stateFromHash();
-      if (st.view === "product") scrollWindow(0);
+      if (st.view === "product" || st.view === "konto") scrollWindow(0);
       else if (st.view === "shop") scrollWindow(shopScrollY);
       if (e.persisted) applyState(st);
     });
@@ -1348,6 +1953,7 @@
     productEntryFromShop = false;
     applyMode(mode, productId, false);
     if (introCtl && introCtl.notifyLoaded) introCtl.notifyLoaded();
+    initAccount();
   }
 
   init();

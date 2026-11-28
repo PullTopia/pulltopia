@@ -1,4 +1,5 @@
 import catalogFallback from "../catalog.json";
+import { handleAccount, userFromRequest, recordOrder } from "./accounts.js";
 
 const json = (status, body, origin) =>
   new Response(JSON.stringify(body), {
@@ -26,8 +27,10 @@ function pickOrigin(req, env) {
 
 function corsHeaders(origin) {
   const headers = {
-    "access-control-allow-methods": "POST, OPTIONS, GET",
-    "access-control-allow-headers": "content-type",
+    "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "access-control-allow-headers": "content-type, authorization",
+    "access-control-max-age": "600",
+    vary: "Origin",
   };
   if (origin) headers["access-control-allow-origin"] = origin;
   return headers;
@@ -162,7 +165,7 @@ function withCheckoutReturn(raw, fallback, status) {
   }
 }
 
-async function createStripeSession(env, lines, successUrl, cancelUrl, taxNote, shippingNote) {
+async function createStripeSession(env, lines, successUrl, cancelUrl, taxNote, shippingNote, user) {
   const key = String(env.STRIPE_SECRET_KEY || "");
   if (!key) throw new Error("Kein Stripe-Testschlüssel gesetzt.");
   if (key.startsWith("sk_live")) throw new Error("Live-Schlüssel sind hier nicht erlaubt.");
@@ -197,7 +200,9 @@ async function createStripeSession(env, lines, successUrl, cancelUrl, taxNote, s
     metadata: {
       shop: "pulltopia-shop-test",
       test: "true",
+      ...(user ? { account_ref: user.id } : {}),
     },
+    ...(user && user.email ? { customer_email: user.email } : {}),
   });
 
   const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -243,6 +248,9 @@ export default {
     }
     const url = new URL(req.url);
 
+    const accountRes = await handleAccount(req, env, url, json, origin);
+    if (accountRes) return accountRes;
+
     if (req.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
       const key = String(env.STRIPE_SECRET_KEY || "");
       const stripeTest = key.startsWith("sk_test_");
@@ -278,7 +286,12 @@ export default {
           return json(400, { error: "Nur Stripe-Testschlüssel sind hier erlaubt." }, origin);
         }
 
-        const session = await createStripeSession(env, lines, successUrl, cancelUrl, taxNote, shippingNote);
+        let user = null;
+        try { user = await userFromRequest(req, env); } catch { user = null; }
+        const session = await createStripeSession(env, lines, successUrl, cancelUrl, taxNote, shippingNote, user);
+        if (user) {
+          try { await recordOrder(env, user, session.id, totalCents, lines); } catch { /* Gastkasse bleibt nutzbar */ }
+        }
         return json(200, {
           url: session.url,
           mode: "test",
